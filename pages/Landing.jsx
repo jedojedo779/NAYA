@@ -5,10 +5,10 @@ import { useLang } from '../hooks/i18n'
 import { BrandLockup, Logo, Btn, Toast } from '../components/ui'
 
 const heroSlides = [
-  { src: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة بإطلالة وشعر مختلفين' },
-  { src: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة' },
-  { src: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85', alt: 'صورة أزياء لامرأة بالغة' },
-  { src: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة بإطلالة مختلفة' },
+  { src: 'https://images.unsplash.com/photo-1699901853328-22534b5c0a9a?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة سوداء على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1691315782627-4d296d27e82f?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة وردية على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1694120105801-b51db377f758?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة في منتجع ومسبح' },
+  { src: 'https://images.unsplash.com/photo-1624612720999-583c74071d58?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة بيضاء بإطلالة صيفية' },
 ]
 
 export default function Landing() {
