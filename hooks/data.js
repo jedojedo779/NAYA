@@ -303,7 +303,7 @@ function submitKey() {
 // One submission → exactly one pending request. The row id comes from the
 // submission key, so a double tap or a retry after a slow network finds the row
 // already there and creates nothing new (no second receipt for one transfer).
-export async function requestTopup({ pkg, method, reference, idempotencyKey }) {
+export async function requestTopup({ pkg, method, reference, idempotencyKey, senderName, receiptPath }) {
   const u = auth.getCurrentUser()
   if (!u) throw new Error('AUTH_REQUIRED')
   if (!supabase) throw new Error('NAYA Supabase is not configured.')
@@ -313,8 +313,8 @@ export async function requestTopup({ pkg, method, reference, idempotencyKey }) {
     p_method: method || 'manual',
     p_reference: (reference || '').trim(),
     p_op_key: key,
-    p_sender_name: String(arguments[0]?.senderName || '').trim(),
-    p_receipt_path: String(arguments[0]?.receiptPath || ''),
+    p_sender_name: String(senderName || '').trim(),
+    p_receipt_path: String(receiptPath || ''),
   })
   if (error) {
     const raw=String(error.message||'')
