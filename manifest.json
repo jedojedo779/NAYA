@@ -1,0 +1,17 @@
+{
+  "name": "NAYA",
+  "short_name": "NAYA",
+  "description": "Connect • Chat • Meet",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090612",
+  "theme_color": "#3B82F6",
+  "icons": [
+    {
+      "src": "/naya-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
