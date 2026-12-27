@@ -58,8 +58,9 @@ export default function SecurityAdmin({ access, profile, onNavigate }) {
     try {
       const rows = await db.selectShared(C.audit, {}, { limit: 300, order: '-createdAt' })
       setLogs(rows || [])
-    } catch {
-      setLogErr(t('loadFailed'))
+    } catch (e) {
+      const detail = String(e?.message || e?.details || e?.hint || 'تعذر قراءة سجل الإدارة')
+      setLogErr(`${t('loadFailed')}: ${detail}`)
       setLogs([])
     }
   }
