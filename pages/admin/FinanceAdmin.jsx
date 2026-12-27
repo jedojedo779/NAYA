@@ -428,7 +428,7 @@ export function PaymentMethodsSection({ profile }) {
       await logAudit('payment_method.update', { id: row.id, ...fields }, profile)
       setToast(t('finSaved'))
       return true
-    } catch { setToast(t('finError')); return false } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر حفظ الهدية'}`); return false } finally { setBusy(false) }
   }
 
   return (
@@ -579,7 +579,7 @@ export function GiftsSection({ profile }) {
       setDraft({ icon: '🎁', image: '', nameAr: '', nameEn: '', price: 10, category: '' })
       setAdding(false)
       setToast(t('finSaved'))
-    } catch { setToast(t('finError')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر إضافة الهدية'}`) } finally { setBusy(false) }
   }
 
   const saveGift = async (gift, fields) => {
