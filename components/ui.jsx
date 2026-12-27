@@ -5,8 +5,8 @@ import { AvatarArt } from './AvatarArt'
 import ImageViewer from './ImageViewer'
 import { getAvatar } from '../hooks/avatars'
 
-export const LOGO_URL = 'https://api.whacka.app/storage/v1/object/public/app-images/platform/chat/image/3f9b2b41-0933-4de3-b60e-089af08d3cdd/98c038ab-ebb6-43f3-be94-9f824f625a46.png'
-export const ICON_URL = 'https://api.whacka.app/storage/v1/object/public/app-images/platform/chat/image/3f9b2b41-0933-4de3-b60e-089af08d3cdd/84e2b405-fdb2-44bd-adf6-ef7207f83ddd.png'
+export const LOGO_URL = '/naya-brand.svg'
+export const ICON_URL = '/naya-icon.svg'
 
 export function Logo({ size = 40, className = '' }) {
   return (
