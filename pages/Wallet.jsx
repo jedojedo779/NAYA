@@ -6,6 +6,7 @@ import {
 import { useLang } from '../hooks/i18n'
 import { useLiveShared } from '../lib/useLive'
 import { auth } from '../lib/auth'
+import { supabase } from '../lib/supabase-client'
 import { db } from '../lib/db'
 import {
   C, DEFAULT_PACKAGES, DEFAULT_GIFTS, getWallet, loadSettings,
@@ -610,96 +611,88 @@ function TopupRequestModal({ pkg, methods, settings, onClose, onDone, toast }) {
   const list = methods && methods.length ? methods : []
   const [methodId, setMethodId] = useState('')
   const [reference, setReference] = useState('')
+  const [senderName, setSenderName] = useState(me?.displayName || '')
+  const [receipt, setReceipt] = useState(null)
   const [busy, setBusy] = useState(false)
-  // one submission = one request: a double tap or a retry cannot file two
   const keyRef = useRef(null)
 
   useEffect(() => {
     if (!pkg) return
     keyRef.current = null
-    setReference('')
-    setMethodId(list[0]?.id || 'manual')
+    setReference(''); setReceipt(null); setSenderName(me?.displayName || '')
+    setMethodId(list[0]?.id || '')
   }, [pkg?.pkg?.id, list.length])
 
   if (!pkg) return null
   const chosen = list.find((m) => m.id === methodId) || list[0] || null
+  const chosenName = chosen ? (lang === 'ar' ? (chosen.nameAr || chosen.nameEn) : (chosen.nameEn || chosen.nameAr)) : ''
 
   const submit = async () => {
+    if (!chosen) { toast(t('noPaymentMethods')); return }
+    if (!senderName.trim()) { toast('اكتب اسم صاحب التحويل'); return }
+    if (!receipt) { toast('ارفع صورة إثبات التحويل أولاً'); return }
+    if (!/^image\/(jpeg|png|webp)$/.test(receipt.type) || receipt.size > 8 * 1024 * 1024) { toast('الصورة يجب أن تكون JPG أو PNG أو WEBP وبحجم لا يتجاوز 8 ميجابايت'); return }
+    if (!supabase || !me?.id) { toast(t('error')); return }
     setBusy(true)
+    let uploadedPath = ''
     try {
-      if (!keyRef.current) {
-        keyRef.current = (typeof crypto !== 'undefined' && crypto.randomUUID)
-          ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
-          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
-      }
-      await requestTopup({
-        pkg: pkg.pkg,
-        method: chosen?.id || 'manual',
-        reference,
-        idempotencyKey: keyRef.current,
-        userName: me?.displayName,
-        currency: settings?.currency || 'USD',
-      })
+      if (!keyRef.current) keyRef.current = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, '').slice(0, 20) : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
+      const ext = receipt.type.split('/')[1].replace('jpeg','jpg')
+      uploadedPath = `${me.id}/${keyRef.current}.${ext}`
+      const { error: uploadError } = await supabase.storage.from('naya-topup-receipts').upload(uploadedPath, receipt, { contentType: receipt.type, upsert: false })
+      if (uploadError) throw uploadError
+      await requestTopup({ pkg: pkg.pkg, method: chosen.id, reference, idempotencyKey: keyRef.current, senderName: senderName.trim(), receiptPath: uploadedPath })
       keyRef.current = null
-      toast(t('topupRequestSent'))
-      onDone?.()
+      toast(t('topupRequestSent')); onDone?.()
     } catch (e) {
-      // one receipt = one request. Saying so is better than a generic error.
+      if (uploadedPath) await supabase.storage.from('naya-topup-receipts').remove([uploadedPath]).catch(() => {})
       if (e?.code === 'DUPLICATE_REFERENCE') toast(t('duplicateReference'))
-      else toast(t('error'))
+      else if (String(e?.message || '').includes('SENDER_NAME_REQUIRED')) toast('اسم صاحب التحويل مطلوب')
+      else if (String(e?.message || '').includes('RECEIPT_REQUIRED')) toast('صورة إثبات التحويل مطلوبة')
+      else toast(e?.message || t('error'))
     } finally { setBusy(false) }
   }
 
   return (
-    <Modal open={!!pkg} onClose={onClose} title={t('topupManualTitle')}>
-      <div className="space-y-3">
-        <div className="rounded-2xl naya-soft p-4 text-center">
-          <p className="text-xs text-violet-200/60">{t('packages')}</p>
-          <p className="font-display text-2xl font-extrabold text-white mt-1">
-            {(Number(pkg.pkg.coins) + Number(pkg.pkg.bonus || 0)).toLocaleString('en-US')} {t('coins')}
-          </p>
-          <p className="text-sm text-amber-200 mt-1">{money(pkg.pkg.price, settings)}</p>
+    <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm" dir="rtl">
+      <button aria-label="إغلاق" onClick={onClose} className="absolute inset-0 h-full w-full cursor-default" />
+      <aside className="absolute inset-y-0 right-0 w-full max-w-xl overflow-y-auto border-l border-violet-400/20 bg-[#0b0b18] shadow-2xl">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0b0b18]/95 px-5 py-4 backdrop-blur">
+          <div><p className="text-xs text-violet-300/60">NAYA · شحن المحفظة</p><h2 className="mt-1 text-lg font-bold text-white">إتمام طلب الشحن</h2></div>
+          <button onClick={onClose} className="rounded-xl bg-white/5 px-3 py-2 text-sm text-slate-300">إغلاق ✕</button>
         </div>
-
-        <div>
-          <p className="text-xs font-semibold text-violet-200/70 mb-1.5">{t('paymentMethods')}</p>
-          {list.length === 0 ? (
-            <p className="text-[11px] text-violet-300/50">{t('noPaymentMethods')}</p>
-          ) : (
-            <div className="space-y-1.5">
-              {list.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMethodId(m.id)}
-                  className={`w-full rounded-xl border px-3 py-2.5 text-start ${chosen?.id === m.id ? 'border-violet-400/60 bg-violet-500/10' : 'border-violet-500/15'}`}
-                >
-                  <div className="flex items-center gap-2">
-                    {m.logo ? <img src={m.logo} alt="" className="w-6 h-6 object-contain rounded" referrerPolicy="no-referrer" /> : null}
-                    <p className="text-sm font-semibold text-white">{lang === 'ar' ? (m.nameAr || m.nameEn) : (m.nameEn || m.nameAr)}</p>
-                  </div>
-                  {m.account ? <p className="text-[11px] text-violet-200/60 mt-0.5" dir="ltr">{m.account}</p> : null}
-                  {m.holder ? <p className="text-[11px] text-violet-200/50 mt-0.5">{m.holder}</p> : null}
-                  {(lang === 'ar' ? m.detailAr : m.detailEn) ? (
-                    <p className="text-[11px] text-violet-300/50 mt-0.5">{lang === 'ar' ? m.detailAr : m.detailEn}</p>
-                  ) : null}
-                </button>
-              ))}
+        <div className="space-y-5 p-5">
+          <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4">
+            <p className="text-xs text-violet-200/70">الباقة المختارة</p>
+            <p className="mt-1 text-2xl font-extrabold text-white">{(Number(pkg.pkg.coins) + Number(pkg.pkg.bonus || 0)).toLocaleString('en-US')} {t('coins')}</p>
+            <p className="mt-1 text-sm text-amber-200">{money(pkg.pkg.price, settings)}</p>
+          </div>
+          <section className="space-y-2">
+            <h3 className="text-sm font-bold text-white">1. اختر وسيلة التحويل</h3>
+            {list.length ? list.map(m => <button key={m.id} type="button" onClick={() => setMethodId(m.id)} className={`w-full rounded-xl border p-3 text-start transition ${chosen?.id===m.id?'border-violet-400 bg-violet-500/10':'border-white/10 bg-white/[0.02]'}`}>
+              <div className="flex items-center gap-2">{m.logo ? <img src={m.logo} alt="" className="h-8 w-8 rounded-lg object-contain"/> : <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-500/15">↗</span>}<span className="flex-1 text-sm font-semibold text-white">{lang==='ar'?(m.nameAr||m.nameEn):(m.nameEn||m.nameAr)}</span><span className={`h-4 w-4 rounded-full border ${chosen?.id===m.id?'border-violet-300 bg-violet-400':'border-slate-600'}`}/></div>
+            </button>) : <p className="rounded-xl bg-white/5 p-3 text-xs text-rose-200">لا توجد وسيلة شحن مفعّلة حاليًا. يرجى التواصل مع الدعم.</p>}
+          </section>
+          {chosen ? <section className="space-y-2 rounded-2xl border border-amber-300/20 bg-amber-300/5 p-4">
+            <h3 className="text-sm font-bold text-white">2. حوّل المبلغ إلى البيانات التالية</h3>
+            <div className="rounded-xl bg-black/20 p-3">
+              <p className="text-[11px] text-slate-400">وسيلة التحويل</p><p className="mt-1 font-bold text-white">{chosenName}</p>
+              <p className="mt-3 text-[11px] text-slate-400">رقم المحفظة / الحساب</p><p dir="ltr" className="mt-1 select-all text-lg font-bold text-amber-200">{chosen.account || 'لم يضف المالك رقم التحويل بعد'}</p>
+              <p className="mt-3 text-[11px] text-slate-400">اسم صاحب الحساب</p><p className="mt-1 text-sm font-semibold text-white">{chosen.holder || 'غير محدد'}</p>
+              {(lang==='ar'?chosen.detailAr:chosen.detailEn) ? <p className="mt-3 text-xs leading-6 text-slate-300">{lang==='ar'?chosen.detailAr:chosen.detailEn}</p>:null}
             </div>
-          )}
+          </section> : null}
+          <section className="space-y-3">
+            <h3 className="text-sm font-bold text-white">3. أرسل بيانات التحويل</h3>
+            <Field label="اسم الشخص الذي قام بالتحويل"><Input value={senderName} onChange={e=>setSenderName(e.target.value)} placeholder="الاسم كما يظهر في التحويل"/></Field>
+            <Field label="رقم العملية (اختياري)"><Input value={reference} onChange={e=>setReference(e.target.value)} dir="ltr" placeholder="Transaction ID"/></Field>
+            <Field label="صورة إيصال / إثبات التحويل"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setReceipt(e.target.files?.[0]||null)} className="block w-full rounded-xl border border-white/10 bg-black/20 p-3 text-xs text-slate-300 file:me-3 file:rounded-lg file:border-0 file:bg-violet-500/20 file:px-3 file:py-2 file:text-violet-100"/></Field>
+            {receipt ? <div className="flex items-center gap-3 rounded-xl bg-white/5 p-2"><img src={URL.createObjectURL(receipt)} alt="معاينة الإيصال" className="h-20 w-20 rounded-lg object-cover"/><span className="min-w-0 flex-1 truncate text-xs text-slate-300">{receipt.name}</span><button onClick={()=>setReceipt(null)} className="text-xs text-rose-300">إزالة</button></div>:null}
+            <p className="text-[11px] leading-5 text-slate-400">سيظل الرصيد معلّقًا حتى يراجع المالك الإيصال ويوافق على الطلب. لا تتم إضافة الكوينز تلقائيًا بمجرد إرسال الصورة.</p>
+          </section>
+          <div className="flex gap-2 border-t border-white/10 pt-4"><Btn variant="soft" className="flex-1" onClick={onClose}>إلغاء</Btn><Btn className="flex-1" onClick={submit} loading={busy} disabled={!chosen || !receipt || !senderName.trim()}>إرسال طلب الشحن</Btn></div>
         </div>
-
-        <Field label={t('paymentReference')} hint={t('paymentReferenceHint')}>
-          <Input value={reference} onChange={(e) => setReference(e.target.value)} dir="ltr" placeholder="TRX-…" />
-        </Field>
-
-        <p className="text-[11px] leading-relaxed text-amber-200/80">{t('topupReviewNote')}</p>
-
-        <div className="flex gap-2">
-          <Btn variant="soft" className="flex-1" onClick={onClose}>{t('cancel')}</Btn>
-          <Btn className="flex-1" onClick={submit} loading={busy}>{t('submitTopupRequest')}</Btn>
-        </div>
-      </div>
-    </Modal>
+      </aside>
+    </div>
   )
 }
