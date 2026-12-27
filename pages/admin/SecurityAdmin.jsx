@@ -220,7 +220,7 @@ export default function SecurityAdmin({ access, profile, onNavigate }) {
                   <span className="text-[10px] text-slate-500" dir="ltr">{r.actorEmail || '—'}</span>
                   <span className="text-[10px] text-slate-600 ms-auto">{fmtDate(r.createdAt, lang)}</span>
                 </div>
-                <p className="text-[10px] text-slate-400 break-all mt-1" dir="ltr">{r.details}</p>
+                <p className="text-[10px] text-slate-400 break-all mt-1 whitespace-pre-wrap" dir="ltr">{typeof r.details === 'string' ? r.details : JSON.stringify(r.details ?? {}, null, 2)}</p>
               </div>
             ))}
           </div>
