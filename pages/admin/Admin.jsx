@@ -128,9 +128,6 @@ export default function Admin({ profile }) {
               <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 min-h-[38px]">
                 {lang === 'ar' ? 'EN' : 'ع'}
               </button>
-              <button onClick={openApp} className="rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 min-h-[38px] flex items-center gap-1.5">
-                <ExternalLink size={13} /> <span className="hidden sm:inline">{t('viewApp')}</span>
-              </button>
               <Badge tone={access?.owner ? 'gold' : 'slate'}>
                 {access?.owner ? (profile?.displayName || t('youAreOwner')) : L('مساعد', 'Assistant')}
               </Badge>
