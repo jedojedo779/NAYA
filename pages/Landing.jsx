@@ -1,13 +1,28 @@
-import React, { useState } from 'react'
-import { ArrowRight, ShieldCheck, Sparkles, MessageCircle, Video, Heart } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, Sparkles, MessageCircle, Video, Heart } from 'lucide-react'
 import { auth } from '../lib/auth'
 import { useLang } from '../hooks/i18n'
 import { BrandLockup, Logo, Btn, Toast } from '../components/ui'
+
+const heroSlides = [
+  { src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
+]
 
 export default function Landing() {
   const { t, lang, setLang } = useLang()
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
+  const [activeSlide, setActiveSlide] = useState(0)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide(current => (current + 1) % heroSlides.length)
+    }, 4500)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const signIn = async () => {
     setBusy(true)
@@ -18,6 +33,10 @@ export default function Landing() {
     } finally {
       setBusy(false)
     }
+  }
+
+  const moveSlide = (direction) => {
+    setActiveSlide(current => (current + direction + heroSlides.length) % heroSlides.length)
   }
 
   return (
@@ -63,14 +82,36 @@ export default function Landing() {
             <div className="naya-rise order-first lg:order-none" style={{ animationDelay: '120ms' }}>
               <div className="relative mx-auto max-w-md">
                 <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-violet-600/25 via-fuchsia-600/10 to-amber-300/10 blur-2xl" />
-                <div className="relative naya-card p-6 md:p-9">
-                  <BrandLockup height={230} />
-                  <div className="mt-6 flex items-center justify-center gap-5 text-violet-300/50">
-                    <MessageCircle size={17} />
-                    <Video size={17} />
-                    <Heart size={17} />
+                <div className="relative overflow-hidden rounded-[2rem] border border-violet-400/20 bg-[#130d24] shadow-2xl shadow-violet-950/40">
+                  <div className="relative aspect-[4/5] max-h-[520px]">
+                    {heroSlides.map((slide, index) => (
+                      <img
+                        key={slide.src}
+                        src={slide.src}
+                        alt={slide.alt}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`}
+                      />
+                    ))}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#090612]/95 via-transparent to-[#090612]/15" />
+                    <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+                      <span className="rounded-full border border-white/15 bg-black/25 px-3 py-1 text-xs font-bold tracking-widest text-white">NAYA</span>
+                      <span className="rounded-full bg-fuchsia-500/80 px-3 py-1 text-[11px] font-bold text-white" dir="rtl">اكتشف نايا</span>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 p-5 text-center">
+                      <p className="text-xl font-extrabold text-white" dir="rtl">تواصل • دردش • تعارف</p>
+                      <p className="mt-1 text-xs text-white/65" dir="rtl">صور توضيحية لشخصيات بالغة</p>
+                      <div className="mt-4 flex items-center justify-between">
+                        <button type="button" onClick={() => moveSlide(-1)} aria-label="الصورة السابقة" className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur"><ChevronRight size={20} /></button>
+                        <div className="flex items-center gap-2">
+                          {heroSlides.map((slide, index) => (
+                            <button key={slide.src} type="button" onClick={() => setActiveSlide(index)} aria-label={`عرض الصورة ${index + 1}`} className={`h-2.5 rounded-full transition-all ${index === activeSlide ? 'w-7 bg-fuchsia-400' : 'w-2.5 bg-white/45'}`} />
+                          ))}
+                        </div>
+                        <button type="button" onClick={() => moveSlide(1)} aria-label="الصورة التالية" className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur"><ChevronLeft size={20} /></button>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-3 text-center text-xs font-semibold text-violet-200/60" dir="rtl">تواصل • دردش • تعارف</p>
                 </div>
               </div>
             </div>
