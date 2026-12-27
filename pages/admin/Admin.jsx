@@ -16,7 +16,7 @@ import {
   UsersSection, HostsSection, CallsSection, WalletSection, PaymentsSection,
   WithdrawalsSection, ReportsSection, NotifySection, SupportSection,
 } from './AdminSections'
-import { PackagesSection, PaymentMethodsSection, GiftsSection } from './FinanceAdmin'
+import { PackagesSection, OffersSection, PaymentMethodsSection, GiftsSection } from './FinanceAdmin'
 import { AnalyticsSection } from './ReportsAdmin'
 import TeamAdmin from './TeamAdmin'
 import SettingsCenter from './SettingsCenter'
@@ -181,7 +181,10 @@ function FinanceCenter({ profile, access, L }) {
   const canPackages = access?.owner || (access?.perms || []).includes('wallet.packages')
   const tabs = [
     { k: 'wallets', ar: 'المحافظ والأرصدة', en: 'Wallets and balances' },
-    ...(canPackages ? [{ k: 'packages', ar: 'الباقات والأسعار', en: 'Packages and prices' }] : []),
+    ...(canPackages ? [
+      { k: 'packages', ar: 'الباقات والأسعار', en: 'Packages and prices' },
+      { k: 'offers', ar: 'العروض', en: 'Offers' },
+    ] : []),
   ]
   return (
     <div className="space-y-4">
@@ -196,7 +199,7 @@ function FinanceCenter({ profile, access, L }) {
           </button>
         ))}
       </div>
-      {view === 'packages' && canPackages ? <PackagesSection profile={profile} /> : <WalletSection />}
+      {view === 'packages' && canPackages ? <PackagesSection profile={profile} /> : view === 'offers' && canPackages ? <OffersSection profile={profile} /> : <WalletSection />}
     </div>
   )
 }
