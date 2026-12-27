@@ -171,7 +171,7 @@ export default function WalletPage({ profile }) {
             <div key={p.id} className="naya-card p-4 flex flex-col transition hover:border-violet-400/40">
               <div className="flex items-center justify-center w-11 h-11 rounded-full bg-gradient-to-br from-amber-200 to-amber-500 text-[#3a2606] font-black mx-auto">C</div>
               <p className="font-display text-2xl font-extrabold text-white text-center mt-3">
-                {(Number(p.coins) + Number(p.bonus || 0)).toLocaleString('en-US')}
+                {(Number(p.coins) + Number(p.bonus || 0) + (isOfferActive(p) ? Number(p.offerBonus || 0) : 0)).toLocaleString('en-US')}
               </p>
               {p.bonus ? <p className="text-center"><Badge tone="gold">+{p.bonus} {t('coins')}</Badge></p> : null}
               <p className="text-center text-sm font-semibold text-violet-200/80 mt-2">
