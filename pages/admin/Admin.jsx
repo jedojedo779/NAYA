@@ -70,11 +70,6 @@ export default function Admin({ profile }) {
   const [tab, setTab] = useState('dashboard')
   const active = visible.some((s) => s.key === tab) ? tab : (visible[0]?.key || 'dashboard')
 
-  const openApp = () => {
-    sessionStorage.setItem('naya-open-app', '1')
-    navigate('/')
-  }
-
   const NavBtn = ({ s, compact = false }) => {
     const on = active === s.key
     return (
@@ -111,9 +106,6 @@ export default function Admin({ profile }) {
         </nav>
         <div className="pt-3 space-y-1.5 border-t border-white/10">
           {access?.owner ? <Badge tone="gold">{L('المالك', 'Owner')}</Badge> : access ? <Badge tone="slate">{L('مساعد', 'Assistant')}</Badge> : null}
-          <button onClick={openApp} className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] text-slate-400 hover:bg-white/5 hover:text-white min-h-[42px]">
-            <ExternalLink size={15} /> {t('viewApp')}
-          </button>
           <button onClick={() => { sessionStorage.removeItem('naya-open-app'); auth.signOut() }} className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] text-slate-400 hover:bg-rose-500/10 hover:text-rose-300 min-h-[42px]">
             <LogOut size={15} /> {t('signOut')}
           </button>
