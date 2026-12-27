@@ -308,11 +308,13 @@ export async function requestTopup({ pkg, method, reference, idempotencyKey }) {
   if (!u) throw new Error('AUTH_REQUIRED')
   if (!supabase) throw new Error('NAYA Supabase is not configured.')
   const key = String(idempotencyKey || submitKey())
-  const { data, error } = await supabase.rpc('naya_request_topup', {
+  const { data, error } = await supabase.rpc('naya_submit_topup', {
     p_package_id: String(pkg?.id || ''),
     p_method: method || 'manual',
     p_reference: (reference || '').trim(),
     p_op_key: key,
+    p_sender_name: String(arguments[0]?.senderName || '').trim(),
+    p_receipt_path: String(arguments[0]?.receiptPath || ''),
   })
   if (error) {
     const raw=String(error.message||'')
