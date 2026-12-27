@@ -1,0 +1,22 @@
+grant select on public.wallets,public.ledger,public.payments,public.gift_transactions,public.calls,public.host_profiles,public.host_applications,public.withdrawal_requests,public.admin_audit_logs to authenticated;
+create policy "admins read wallets" on public.wallets for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms @> array['wallet.view']::text[])));
+create policy "admins read ledger" on public.ledger for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['wallet.view','wallet.reports','hosts.earnings']::text[])));
+create policy "admins read payments" on public.payments for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['wallet.view','wallet.reviewTopups','wallet.approveTopups','wallet.reports']::text[])));
+create policy "admins read gift transactions" on public.gift_transactions for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['gifts.view','wallet.reports','hosts.earnings']::text[])));
+create policy "admins read calls" on public.calls for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['wallet.reports','hosts.earnings','users.view']::text[])));
+create policy "admins read host profiles" on public.host_profiles for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['hosts.view','hosts.earnings','hosts.pricing','hosts.suspend']::text[])));
+create policy "admins read host applications" on public.host_applications for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['hosts.view','hosts.decide','hosts.info']::text[])));
+create policy "admins read withdrawals" on public.withdrawal_requests for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or a.perms && array['hosts.reviewWithdraw','hosts.approveWithdraw','hosts.payout','hosts.earnings']::text[])));
+create policy "admins read audit logs" on public.admin_audit_logs for select to authenticated using (exists(select 1 from public.admin_team a where a.user_id=(select auth.uid()) and a.active and (a.expires_at is null or a.expires_at>now()) and (a.role_key='owner' or cardinality(a.perms)>0)));
+
+create or replace function naya_private.admin_log_audit(p_action text,p_details jsonb default '{}'::jsonb) returns uuid language plpgsql security definer set search_path='' as $function$
+declare actor uuid:=auth.uid(); result_id uuid;
+begin
+ if actor is null then raise exception 'AUTH_REQUIRED'; end if;
+ if not exists(select 1 from public.admin_team a where a.user_id=actor and a.active and (a.expires_at is null or a.expires_at>clock_timestamp()) and (a.role_key='owner' or cardinality(a.perms)>0)) then raise exception 'ADMIN_REQUIRED'; end if;
+ insert into public.admin_audit_logs(actor_id,actor_email,action,details) values(actor,(select u.email from auth.users u where u.id=actor),left(coalesce(nullif(trim(p_action),''),'admin.action'),80),case when jsonb_typeof(p_details)='object' then p_details else '{}'::jsonb end) returning id into result_id;
+ return result_id;
+end $function$;
+create or replace function public.naya_admin_log_audit(p_action text,p_details jsonb default '{}'::jsonb) returns uuid language sql set search_path='' as $function$ select naya_private.admin_log_audit(p_action,p_details) $function$;
+revoke all on function public.naya_admin_log_audit(text,jsonb) from public,anon;
+grant execute on function public.naya_admin_log_audit(text,jsonb) to authenticated;
