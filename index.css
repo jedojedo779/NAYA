@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: 8 6 16;
+  --color-primary: 147 97 255;
+  --color-secondary: 236 92 158;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  background-color: rgb(var(--color-bg));
+  color: #efeaf7;
+  font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang='en'] body {
+  font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: 'Cairo', 'Inter', sans-serif;
+  letter-spacing: -0.01em;
+}
+html[lang='en'] .font-display {
+  font-family: 'Inter', 'Cairo', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(147, 97, 255, 0.32);
+  border-radius: 99px;
+}
+
+.naya-card {
+  background: linear-gradient(160deg, rgba(30, 22, 52, 0.92) 0%, rgba(17, 13, 32, 0.92) 100%);
+  border: 1px solid rgba(147, 97, 255, 0.16);
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+}
+
+.naya-glow {
+  background: radial-gradient(circle at 50% 0%, rgba(147, 97, 255, 0.28), transparent 62%);
+}
+
+.naya-gradient-text {
+  background: linear-gradient(100deg, #c9a6ff 0%, #9361ff 42%, #f7a3d0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.naya-gold {
+  background: linear-gradient(100deg, #ffe9b8, #f3c96b 60%, #e9b24a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.naya-btn {
+  background: linear-gradient(100deg, #7c3aed 0%, #a855f7 55%, #ec4899 130%);
+  box-shadow: 0 14px 32px -16px rgba(168, 85, 247, 0.9);
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+.naya-btn:hover { filter: brightness(1.08); }
+.naya-btn:active { transform: scale(0.975); }
+
+.naya-soft {
+  background: rgba(147, 97, 255, 0.12);
+  border: 1px solid rgba(147, 97, 255, 0.22);
+}
+
+@keyframes nayaRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.naya-rise { animation: nayaRise 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes nayaPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(236, 92, 158, 0.45); }
+  70% { box-shadow: 0 0 0 22px rgba(236, 92, 158, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(236, 92, 158, 0); }
+}
+.naya-pulse { animation: nayaPulseRing 1.8s ease-out infinite; }
+
+@keyframes nayaFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.naya-float { animation: nayaFloat 5s ease-in-out infinite; }
+
+/* gift burst — shared by the video call and the conversation */
+@keyframes nayaGiftPop {
+  0% { opacity: 0; transform: scale(0.55) translateY(22px); }
+  45% { opacity: 1; transform: scale(1.08) translateY(0); }
+  62% { transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.02) translateY(-16px); }
+}
+.naya-gift-pop { animation: nayaGiftPop 2400ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes nayaGiftHalo {
+  0% { opacity: 0; transform: scale(0.5); }
+  40% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+.naya-gift-halo {
+  background: radial-gradient(circle, rgba(236, 92, 158, 0.5) 0%, rgba(168, 85, 247, 0.28) 45%, transparent 72%);
+  animation: nayaGiftHalo 2000ms ease-out both;
+}
+
+@keyframes nayaSpark {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-58vh) scale(1.15); }
+}
+.naya-spark { animation: nayaSpark 1900ms ease-out both; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

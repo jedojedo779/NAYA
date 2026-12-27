@@ -1,0 +1,333 @@
+{
+  "collections": {
+    "platform_settings": {
+      "create": { "by": "owner" },
+      "update": [
+        {
+          "by": "owner",
+          "fields": [
+            "platformNameAr",
+            "platformNameEn",
+            "appDescAr",
+            "appDescEn",
+            "defaultLang",
+            "timezone",
+            "supportEmail",
+            "privacyUrl",
+            "termsUrl",
+            "currency",
+            "currencySymbol",
+            "coinPrice",
+            "coinPriceLocal",
+            "minTopup",
+            "maxTopup",
+            "hostShare",
+            "platformShare",
+            "audioRate",
+            "videoRate",
+            "minWithdrawal",
+            "payoutRate",
+            "minConvertCoins",
+            "maxConvertCoins",
+            "registrationOpen",
+            "giftCategoriesOn",
+            "requireEmailVerify",
+            "minPasswordLen",
+            "allowEmailChange",
+            "sessionDays",
+            "minAge",
+            "requireAvatar",
+            "nameChangeDays",
+            "allowBlocking",
+            "defaultShowOnline",
+            "defaultAllowMessages",
+            "defaultAllowCalls",
+            "defaultShowGifts",
+            "guestsSeeProfiles",
+            "chatEnabled",
+            "readReceiptsOn",
+            "typingIndicators",
+            "maxMsgLen",
+            "callsEnabled",
+            "callsMaintenance",
+            "ringTimeoutSec",
+            "minCallMinutes",
+            "maxCallMinutes",
+            "videoQuality",
+            "giftsInCall",
+            "giftsInChat"
+          ]
+        },
+        {
+          "by": "owner",
+          "fields": [
+            "giftsInProfile",
+            "giftWallPublic",
+            "notifyCallsOn",
+            "notifyGiftsOn",
+            "notifyMessagesOn",
+            "notifyPaymentsOn",
+            "maintenanceNoteAr",
+            "maintenanceNoteEn",
+            "finGiftSpend",
+            "finTopupApprove",
+            "finWithdrawApprove"
+          ]
+        },
+        {
+          "by": "role:admin@key:naya",
+          "fields": [
+            "chatEnabled",
+            "readReceiptsOn",
+            "typingIndicators",
+            "maxMsgLen",
+            "giftsInCall",
+            "giftsInChat",
+            "giftsInProfile",
+            "giftWallPublic",
+            "defaultShowOnline",
+            "defaultAllowMessages",
+            "defaultAllowCalls",
+            "defaultShowGifts",
+            "guestsSeeProfiles",
+            "notifyCallsOn",
+            "notifyGiftsOn",
+            "notifyMessagesOn",
+            "notifyPaymentsOn",
+            "maintenanceNoteAr",
+            "maintenanceNoteEn",
+            "minAge",
+            "requireAvatar",
+            "allowBlocking",
+            "minPasswordLen"
+          ]
+        }
+      ],
+      "delete": [{ "by": "owner" }],
+      "history": true
+    },
+    "admin_team": {
+      "create": { "by": "owner", "require": { "active": true } },
+      "update": [
+        {
+          "by": "owner",
+          "fields": [
+            "nameAr",
+            "nameEn",
+            "roleKey",
+            "perms",
+            "active",
+            "expiresAt",
+            "note",
+            "lastSeenAt",
+            "serverRole"
+          ]
+        }
+      ],
+      "delete": [{ "by": "owner" }],
+      "history": true
+    },
+    "profiles": {
+      "create": { "by": "signed-in" },
+      "update": [
+        {
+          "by": "creator",
+          "fields": [
+            "displayName",
+            "username",
+            "bio",
+            "country",
+            "age",
+            "avatarUrl",
+            "avatarId",
+            "showOnline",
+            "allowCalls",
+            "allowMessages",
+            "showGifts"
+          ]
+        },
+        {
+          "by": ["owner", "role:admin@key:naya"],
+          "fields": ["suspended"]
+        }
+      ]
+    },
+    "host_profiles": {
+      "create": { "by": "owner" },
+      "update": [
+        {
+          "by": ["owner", "role:admin@key:naya"],
+          "fields": ["available", "suspended", "priceAudio", "priceVideo", "rating", "approvedAt", "displayName"]
+        }
+      ],
+      "delete": [{ "by": "owner" }],
+      "history": true
+    },
+    "host_status": {
+      "create": { "by": "signed-in", "require": { "hostId": "$caller" } },
+      "update": [
+        { "by": "signed-in", "when": { "hostId": "$caller" }, "fields": ["available"] },
+        { "by": "owner", "fields": ["available"] }
+      ]
+    },
+    "call_signals": {
+      "create": { "by": "signed-in", "require": { "fromId": "$caller" } },
+      "update": [
+        { "by": "creator", "fields": ["offer", "answer", "cands", "closed"] }
+      ],
+      "delete": [{ "by": "creator" }]
+    },
+    "calls": {
+      "create": { "by": "signed-in", "require": { "callerId": "$caller", "status": "ringing" } },
+      "update": [
+        {
+          "by": "signed-in",
+          "when": { "callerId": "$caller" },
+          "fields": ["status", "startedAt", "endedAt", "durationSec", "billedMinutes", "coinsSpent", "hostEarnings", "platformFee", "settlementState"]
+        },
+        {
+          "by": "signed-in",
+          "when": { "calleeId": "$caller" },
+          "fields": ["status", "startedAt", "endedAt", "durationSec", "billedMinutes", "coinsSpent", "hostEarnings", "platformFee", "settlementState"]
+        }
+      ],
+      "freeze": { "settlementState": { "in": ["settled"] } },
+      "delete": [],
+      "history": true
+    },
+    "host_applications": {
+      "create": { "by": "signed-in", "require": { "userId": "$caller", "status": "pending" } },
+      "update": [
+        {
+          "by": "creator",
+          "when": { "userId": "$caller" },
+          "to": { "status": ["pending"] },
+          "fields": ["fullName", "country", "age", "idNumber", "payoutMethod", "payoutAccount", "bio", "termsAccepted"]
+        },
+        {
+          "by": ["owner", "role:admin@key:naya"],
+          "fields": ["status", "adminNote", "fullName", "country", "age", "idNumber", "payoutMethod", "payoutAccount", "bio", "termsAccepted", "reviewedAt", "decidedBy"]
+        }
+      ],
+      "history": true
+    },
+    "coin_packages": {
+      "create": { "by": "owner" },
+      "update": [
+        { "by": "owner", "fields": ["coins", "price", "bonus", "order", "hidden", "currency", "labelAr", "labelEn"] }
+      ],
+      "delete": [{ "by": "owner" }]
+    },
+    "gift_categories": {
+      "create": { "by": ["owner", "role:admin@key:naya"] },
+      "update": [
+        { "by": ["owner", "role:admin@key:naya"], "fields": ["nameAr", "nameEn", "order", "hidden"] }
+      ],
+      "delete": [{ "by": "owner" }]
+    },
+    "gifts": {
+      "create": { "by": ["owner", "role:admin@key:naya"] },
+      "update": [
+        { "by": ["owner", "role:admin@key:naya"], "fields": ["icon", "image", "nameAr", "nameEn", "price", "hidden", "order", "category"] }
+      ],
+      "delete": [{ "by": "owner" }]
+    },
+    "withdrawal_requests": {
+      "create": {
+        "by": ["owner", "role:host@key:hosts"],
+        "require": { "status": "pending", "refunded": false, "hostId": "$caller" }
+      },
+      "update": [
+        {
+          "by": ["owner", "role:admin@key:naya", "role:finance@key:naya"],
+          "fields": [
+            "status",
+            "processedAt",
+            "adminNote",
+            "refunded",
+            "refundedAt",
+            "rejectReason",
+            "decidedBy",
+            "approvedAt",
+            "approvedBy",
+            "paidAt",
+            "paidBy",
+            "paymentRef"
+          ]
+        }
+      ],
+      "delete": [],
+      "history": true
+    },
+    "gift_wall": {
+      "create": { "by": "signed-in" },
+      "update": [],
+      "delete": [
+        { "by": "creator" },
+        { "by": "signed-in", "when": { "toId": "$caller" } },
+        { "by": ["owner", "role:admin@key:naya"] }
+      ]
+    },
+    "gift_transactions": {
+      "create": { "by": "signed-in", "require": { "fromId": "$caller" } },
+      "update": [],
+      "delete": [],
+      "history": true
+    },
+    "reports": {
+      "create": { "by": "signed-in", "require": { "reporterId": "$caller" } },
+      "update": [
+        { "by": ["owner", "role:admin@key:naya", "role:moderator@key:naya", "role:support@key:naya"], "fields": ["status", "resolvedAt", "adminNote"] }
+      ],
+      "history": true
+    },
+    "payment_methods": {
+      "create": { "by": "owner" },
+      "update": [
+        { "by": "owner", "fields": ["nameAr", "nameEn", "account", "holder", "logo", "detailAr", "detailEn", "order", "hidden", "country", "currency"] }
+      ],
+      "delete": [{ "by": "owner" }]
+    },
+    "support_tickets": {
+      "create": { "by": "signed-in" },
+      "update": [
+        {
+          "by": ["owner", "role:admin@key:naya", "role:moderator@key:naya", "role:support@key:naya"],
+          "fields": ["status", "reply", "repliedAt", "repliedBy"]
+        }
+      ],
+      "delete": [],
+      "history": true
+    },
+    "payments": {
+      "create": { "by": "signed-in", "require": { "userId": "$caller" } },
+      "update": [
+        { "by": ["owner", "role:admin@key:naya", "role:finance@key:naya"], "fields": ["status", "confirmedAt", "confirmedBy", "adminNote"] }
+      ],
+      "freeze": { "status": { "in": ["confirmed", "failed"] } },
+      "history": true
+    },
+    "chat_reads": {
+      "create": { "by": "signed-in", "require": { "userId": "$caller" } },
+      "update": [
+        { "by": "creator", "fields": ["channelId", "userId", "lastReadAt"] }
+      ],
+      "delete": [{ "by": "creator" }]
+    },
+    "ledger": {
+      "create": { "by": "signed-in" },
+      "update": [],
+      "delete": [],
+      "history": true
+    },
+    "wallets": {
+      "create": { "by": "signed-in" },
+      "update": [
+        { "by": "signed-in", "fields": ["balance", "earnings"] }
+      ],
+      "delete": [{ "by": "owner" }],
+      "bounds": { "balance": { "min": 0 }, "earnings": { "min": 0 } },
+      "history": true
+    }
+  }
+}
