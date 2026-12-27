@@ -182,7 +182,7 @@ export function PackagesSection({ profile }) {
       setDraft({ coins: 100, price: 25, bonus: 0, labelAr: '', labelEn: '' })
       setAdding(false)
       setToast(t('finSaved'))
-    } catch { setToast(t('finError')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر إضافة الباقة'}`) } finally { setBusy(false) }
   }
 
   const patch = async (pkg, fields) => {
@@ -193,7 +193,7 @@ export function PackagesSection({ profile }) {
       await logAudit('package.update', { id: pkg.id, ...fields }, profile)
       setToast(t('finSaved'))
       return true
-    } catch { setToast(t('finError')); return false } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر حفظ الباقة أو العرض'}`); return false } finally { setBusy(false) }
   }
 
   if (!settings) return <Loading label={t('loading')} />
