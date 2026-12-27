@@ -5,10 +5,10 @@ import { useLang } from '../hooks/i18n'
 import { BrandLockup, Logo, Btn, Toast } from '../components/ui'
 
 const heroSlides = [
-  { src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
-  { src: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
-  { src: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
-  { src: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=1000&q=85', alt: 'صورة توضيحية لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة بإطلالة وشعر مختلفين' },
+  { src: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=85', alt: 'صورة أزياء لامرأة بالغة' },
+  { src: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1000&q=85', alt: 'صورة بورتريه لامرأة بالغة بإطلالة مختلفة' },
 ]
 
 export default function Landing() {
