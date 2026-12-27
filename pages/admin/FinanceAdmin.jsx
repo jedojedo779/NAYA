@@ -571,7 +571,7 @@ export function GiftsSection({ profile }) {
         nameAr: draft.nameAr,
         nameEn: draft.nameEn,
         price: Number(draft.price) || 0,
-        category: draft.category || '',
+        category: draft.category || null,
         hidden: false,
         order: (gifts.length ? Math.max(...gifts.map((g) => Number(g.order || 0))) : 0) + 1,
       }, id, { visibleTo: 'public', groupId: GROUP })
@@ -757,7 +757,7 @@ export function GiftsSection({ profile }) {
                     nameAr: edit.nameAr || '',
                     nameEn: edit.nameEn || '',
                     price: Number(edit.price) || 0,
-                    category: edit.category || '',
+                    category: edit.category || null,
                   })
                   if (ok) setEdit(null)
                 }}
