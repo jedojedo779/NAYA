@@ -33,6 +33,7 @@ export default function WalletPage({ profile }) {
   const [hostOk, setHostOk] = useState(false)
   const [redeemTarget, setRedeemTarget] = useState(null)
   const [methods, setMethods] = useState([])
+  const [offerPopup, setOfferPopup] = useState(null)
 
   const { data: ledger } = useLiveShared(C.ledger, { limit: 200, order: '-createdAt' })
   const { data: pkgRows } = useLiveShared(C.packages, { limit: 20 })
@@ -81,6 +82,20 @@ export default function WalletPage({ profile }) {
     .filter((g) => !g.hidden)
     .slice()
     .sort((a, b) => (a.order || 0) - (b.order || 0))
+
+  const isOfferActive = (p) => !!p?.offerEnabled && p.offerPrice != null
+    && Number(p.offerPrice) >= 0
+    && (!p.offerStartsAt || new Date(p.offerStartsAt).getTime() <= Date.now())
+    && (!p.offerEndsAt || new Date(p.offerEndsAt).getTime() >= Date.now())
+  const liveOffers = packages.filter((p) => isOfferActive(p))
+  useEffect(() => {
+    if (!me?.id || !pkgRows?.length || offerPopup) return
+    const next = liveOffers.find((p) => p.offerPopup)
+    if (!next) return
+    const key = `naya:offer-dismissed:${me.id}:${next.id}`
+    try { if (localStorage.getItem(key) === '1') return } catch {}
+    setOfferPopup(next)
+  }, [me?.id, pkgRows, offerPopup])
 
   const isApproved = hostOk
   const receivedGifts = (giftTxRows || []).filter((g) => g.toId === me?.id)
@@ -159,7 +174,11 @@ export default function WalletPage({ profile }) {
                 {(Number(p.coins) + Number(p.bonus || 0)).toLocaleString('en-US')}
               </p>
               {p.bonus ? <p className="text-center"><Badge tone="gold">+{p.bonus} {t('coins')}</Badge></p> : null}
-              <p className="text-center text-sm font-semibold text-violet-200/80 mt-2">{money(p.price, settings)}</p>
+              <p className="text-center text-sm font-semibold text-violet-200/80 mt-2">
+                {isOfferActive(p) ? <><span className="line-through text-slate-500 me-2">{money(p.price, settings)}</span><span className="text-emerald-300">{money(p.offerPrice, settings)}</span></> : money(p.price, settings)}
+              </p>
+              {isOfferActive(p) && Number(p.offerBonus) > 0 ? <p className="text-center text-[10px] text-emerald-300">+{Number(p.offerBonus).toLocaleString('en-US')} كوينز هدية</p> : null}
+              {isOfferActive(p) && p.offerTitleAr ? <p className="text-center text-[11px] text-amber-200 mt-1">{p.offerTitleAr}</p> : null}
               <Btn className="mt-3 w-full !min-h-[40px] !text-xs" onClick={() => buyPackage(p)} loading={busy === p.id}>
                 {t('buyNow')}
               </Btn>
@@ -340,6 +359,25 @@ export default function WalletPage({ profile }) {
         onDone={() => { refreshWallet(); setRedeemTarget(null) }}
         toast={setToast}
       />
+      {offerPopup ? (
+        <div className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-sm grid place-items-center p-4" dir="rtl">
+          <div className="w-full max-w-md rounded-3xl border border-amber-300/30 bg-[#111020] p-5 shadow-2xl">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 to-fuchsia-500 text-2xl text-black">%</div>
+            <p className="mt-4 text-center text-xs font-bold text-amber-200">عرض خاص من نايا</p>
+            <h2 className="mt-2 text-center text-2xl font-extrabold text-white">{offerPopup.offerTitleAr || 'عرض لفترة محدودة'}</h2>
+            <p className="mt-2 text-center text-sm leading-6 text-violet-100/70">{offerPopup.offerTextAr || 'استفد من السعر الخاص واشحن رصيدك الآن.'}</p>
+            <div className="mt-4 rounded-2xl bg-white/5 p-4 text-center">
+              <p className="text-2xl font-black text-white">{(Number(offerPopup.coins || 0) + Number(offerPopup.bonus || 0) + Number(offerPopup.offerBonus || 0)).toLocaleString('en-US')} {t('coins')}</p>
+              <p className="mt-2 text-lg font-bold text-emerald-300">{money(offerPopup.offerPrice, settings)} <span className="text-xs text-slate-500 line-through">{money(offerPopup.price, settings)}</span></p>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <Btn variant="soft" onClick={() => { try { localStorage.setItem(`naya:offer-dismissed:${me?.id}:${offerPopup.id}`, '1') } catch {}; setOfferPopup(null) }}>إغلاق العرض</Btn>
+              <Btn onClick={() => { const selected = offerPopup; setOfferPopup(null); buyPackage(selected) }}>الدخول للعرض والشحن</Btn>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {liveOffers.length ? <div className="mb-3 flex flex-wrap gap-2">{liveOffers.map((p) => <button key={p.id} onClick={() => setOfferPopup(p)} className="rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1.5 text-[11px] font-semibold text-amber-100">عرض: {p.offerTitleAr || 'عرض خاص'} · {money(p.offerPrice, settings)}</button>)}</div> : null}
       <TopupRequestModal
         pkg={manualPkg}
         methods={methods}
