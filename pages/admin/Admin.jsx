@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Crown, Phone, Wallet as WalletIcon, CreditCard, ArrowUpRight,
   Gift, Flag, Settings as SettingsIcon, ScrollText, LogOut, ExternalLink, TrendingUp, Coins,
-  Bell, LifeBuoy, Landmark, ShieldCheck, Database, UserCog, Package,
+  Bell, LifeBuoy, Landmark, ShieldCheck, Database, UserCog, Package, Image,
 } from 'lucide-react'
 import { useLang } from '../../hooks/i18n'
 import { db } from '../../lib/db'
@@ -22,6 +22,7 @@ import TeamAdmin from './TeamAdmin'
 import SettingsCenter from './SettingsCenter'
 import SecurityAdmin from './SecurityAdmin'
 import MigrationCenter from './MigrationCenter'
+import HeroImagesAdmin from './HeroImagesAdmin'
 
 // The owner's dashboard in the order the work actually happens, with the powers
 // each entry needs. A section the caller cannot use is never rendered — the same
@@ -42,6 +43,7 @@ const SECTIONS = [
   { key: 'notify', icon: Bell, ar: 'الإشعارات', en: 'Notifications', need: ['settings.notifications'] },
   { key: 'support', icon: LifeBuoy, ar: 'الدعم', en: 'Support', need: ['content.support', 'users.support'] },
   { key: 'settings', icon: SettingsIcon, ar: 'الإعدادات العامة', en: 'Settings', need: ['settings.view'] },
+  { key: 'hero', icon: Image, ar: 'صور الترحيب', en: 'Welcome gallery', ownerOnly: true },
   { key: 'security', icon: ShieldCheck, ar: 'الأمان وسجل الإدارة', en: 'Security and log', ownerOnly: true },
   { key: 'migration', icon: Database, ar: 'النسخ الاحتياطي والانتقال', en: 'Backup and migration', ownerOnly: true },
 ]
@@ -170,6 +172,7 @@ export default function Admin({ profile }) {
                 {active === 'notify' ? <NotifySection profile={profile} /> : null}
                 {active === 'support' ? <SupportSection profile={profile} /> : null}
                 {active === 'settings' ? <SettingsCenter access={access} /> : null}
+                {active === 'hero' ? <HeroImagesAdmin /> : null}
                 {active === 'security' ? <SecurityAdmin access={access} profile={profile} onNavigate={setTab} /> : null}
                 {active === 'migration' ? <MigrationCenter access={access} /> : null}
               </>
