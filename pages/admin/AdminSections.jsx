@@ -1025,11 +1025,13 @@ export function GiftsSection({ profile }) {
     if (!form.nameAr && !form.nameEn) return
     setBusy(true)
     try {
+      const giftId = `gift-${Date.now().toString(36)}`
       await db.insertShared(C.gifts, {
+        id: giftId,
         icon: form.icon, image: form.image || '', nameAr: form.nameAr, nameEn: form.nameEn,
-        price: Number(form.price) || 0, hidden: false,
+        price: Math.max(0, Math.round(Number(form.price) || 0)), hidden: false,
         order: (rows || []).length + 1,
-      }, undefined, { visibleTo: 'public', groupId: GROUP })
+      }, giftId, { visibleTo: 'public', groupId: GROUP })
       await logAudit('gift.create', form, profile)
       setForm({ icon: '🎁', image: '', nameAr: '', nameEn: '', price: 10 })
       setToast(t('saved'))
