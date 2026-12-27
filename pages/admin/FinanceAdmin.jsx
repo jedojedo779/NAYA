@@ -281,7 +281,7 @@ export function PackagesSection({ profile }) {
                     </div>
                     <Badge tone={p.hidden ? 'slate' : 'green'}>{p.hidden ? t('finInactive') : t('finActive')}</Badge>
                   </div>
-                  <p className="text-sm font-semibold text-amber-200 mt-2">{money(p.price, settings)}</p>
+                  <p className="text-sm font-semibold text-amber-200 mt-2">{p.offerEnabled && p.offerPrice != null ? <><span className="line-through text-slate-500 me-2">{money(p.price, settings)}</span>{money(p.offerPrice, settings)} <span className="text-[10px] text-emerald-300">عرض</span></> : money(p.price, settings)}</p>
                   <p className="text-[10px] text-violet-300/40 mt-0.5">{t('finTotalCoins')}: {total.toLocaleString('en-US')}</p>
                   <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
                     <button onClick={() => setEdit(p)} className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1.5 text-[11px] text-violet-200/80 hover:bg-white/10">
@@ -319,6 +319,21 @@ export function PackagesSection({ profile }) {
             <Field label={`${t('finPackagePrice')} (${symbol || settings.currency})`}>
               <Input type="number" value={edit.price ?? 0} onChange={(e) => setEdit((p) => ({ ...p, price: e.target.value }))} />
             </Field>
+            <div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 space-y-2.5">
+              <label className="flex items-center gap-2 text-sm font-semibold text-amber-100"><input type="checkbox" checked={!!edit.offerEnabled} onChange={(e) => setEdit((p) => ({ ...p, offerEnabled: e.target.checked }))} />تفعيل عرض خاص لهذه الباقة</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label="سعر العرض"><Input type="number" min="0" step="0.01" value={edit.offerPrice ?? ''} onChange={(e) => setEdit((p) => ({ ...p, offerPrice: e.target.value }))} /></Field>
+                <Field label="كوينز إضافية أثناء العرض"><Input type="number" min="0" value={edit.offerBonus ?? 0} onChange={(e) => setEdit((p) => ({ ...p, offerBonus: e.target.value }))} /></Field>
+              </div>
+              <Field label="عنوان العرض"><Input value={edit.offerTitleAr || ''} onChange={(e) => setEdit((p) => ({ ...p, offerTitleAr: e.target.value }))} placeholder="عرض لفترة محدودة" /></Field>
+              <Field label="وصف العرض"><Input value={edit.offerTextAr || ''} onChange={(e) => setEdit((p) => ({ ...p, offerTextAr: e.target.value }))} placeholder="اشحن الآن واحصل على كوينز إضافية" /></Field>
+              <label className="flex items-center gap-2 text-xs text-violet-100"><input type="checkbox" checked={!!edit.offerPopup} onChange={(e) => setEdit((p) => ({ ...p, offerPopup: e.target.checked }))} />إظهار العرض تلقائيًا عند دخول العميل</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label="بداية العرض"><Input type="datetime-local" value={edit.offerStartsAt ? new Date(edit.offerStartsAt).toISOString().slice(0,16) : ''} onChange={(e) => setEdit((p) => ({ ...p, offerStartsAt: e.target.value ? new Date(e.target.value).toISOString() : null }))} /></Field>
+                <Field label="نهاية العرض"><Input type="datetime-local" value={edit.offerEndsAt ? new Date(edit.offerEndsAt).toISOString().slice(0,16) : ''} onChange={(e) => setEdit((p) => ({ ...p, offerEndsAt: e.target.value ? new Date(e.target.value).toISOString() : null }))} /></Field>
+              </div>
+              <p className="text-[10px] leading-5 text-amber-100/60">اترك التاريخين فارغين إذا أردت استمرار العرض حتى توقفه يدويًا. لا تضع سعر عرض أعلى من السعر الأساسي.</p>
+            </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Field label={`${t('finPackageLabel')} (AR)`}>
                 <Input value={edit.labelAr || ''} onChange={(e) => setEdit((p) => ({ ...p, labelAr: e.target.value }))} />
@@ -336,6 +351,14 @@ export function PackagesSection({ profile }) {
                     coins: Number(edit.coins) || 0,
                     bonus: Number(edit.bonus) || 0,
                     price: Number(edit.price) || 0,
+                    offerEnabled: !!edit.offerEnabled,
+                    offerPrice: edit.offerPrice === '' || edit.offerPrice == null ? null : Number(edit.offerPrice),
+                    offerBonus: Math.max(0, Number(edit.offerBonus) || 0),
+                    offerTitleAr: edit.offerTitleAr || '',
+                    offerTextAr: edit.offerTextAr || '',
+                    offerPopup: !!edit.offerPopup,
+                    offerStartsAt: edit.offerStartsAt || null,
+                    offerEndsAt: edit.offerEndsAt || null,
                     labelAr: edit.labelAr || '',
                     labelEn: edit.labelEn || '',
                   })
