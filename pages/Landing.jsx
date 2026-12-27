@@ -70,7 +70,7 @@ export default function Landing() {
                     <Video size={17} />
                     <Heart size={17} />
                   </div>
-                  <p className="mt-3 text-center text-[10px] tracking-[0.22em] text-violet-200/40">CONNECT • CHAT • MEET</p>
+                  <p className="mt-3 text-center text-xs font-semibold text-violet-200/60" dir="rtl">تواصل • دردش • تعارف</p>
                 </div>
               </div>
             </div>
