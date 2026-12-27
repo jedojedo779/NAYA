@@ -5,10 +5,34 @@ import { useLang } from '../hooks/i18n'
 import { BrandLockup, Logo, Btn, Toast } from '../components/ui'
 
 const heroSlides = [
-  { src: 'https://images.unsplash.com/photo-1699901853328-22534b5c0a9a?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة سوداء على الشاطئ' },
-  { src: 'https://images.unsplash.com/photo-1691315782627-4d296d27e82f?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة وردية على الشاطئ' },
-  { src: 'https://images.unsplash.com/photo-1694120105801-b51db377f758?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة في منتجع ومسبح' },
-  { src: 'https://images.unsplash.com/photo-1624612720999-583c74071d58?auto=format&fit=crop&fm=jpg&q=85&w=1200', alt: 'عارضة بالغة بملابس سباحة بيضاء بإطلالة صيفية' },
+  { src: 'https://images.unsplash.com/photo-1699901853328-22534b5c0a9a?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سباحة حمراء على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1691315782627-4d296d27e82f?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بشعر أشقر وإطلالة صيفية' },
+  { src: 'https://images.unsplash.com/photo-1694120105801-b51db377f758?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة خضراء في منتجع' },
+  { src: 'https://images.unsplash.com/photo-1624612720999-583c74071d58?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سوداء أنيقة' },
+  { src: 'https://images.unsplash.com/photo-1788022822981-a35cf84b96d0?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة شاطئية متنوعة' },
+  { src: 'https://images.unsplash.com/photo-1721420377226-559025103403?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة في أجواء صيفية' },
+  { src: 'https://images.unsplash.com/photo-1719300539544-234129504db0?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سباحة وشعر داكن' },
+  { src: 'https://images.unsplash.com/photo-1695481865794-b30a398796e3?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة ملونة على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1654370488609-02aa42d7a639?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة رمادية' },
+  { src: 'https://images.unsplash.com/photo-1604947151277-563a21faf138?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة زرقاء' },
+  { src: 'https://images.unsplash.com/photo-1610386613653-20e90bfb1200?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة صيفية بجانب البحر' },
+  { src: 'https://images.unsplash.com/photo-1638389882545-d414e82ba876?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة سوداء' },
+  { src: 'https://images.unsplash.com/photo-1467632499275-7a693a761056?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سباحة أنيقة' },
+  { src: 'https://images.unsplash.com/photo-1570210132316-a6608fe55f76?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة في المسبح' },
+  { src: 'https://images.unsplash.com/photo-1551974531-59ee6134d188?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة بحرية' },
+  { src: 'https://images.unsplash.com/photo-1674954273872-22e372b2bc43?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1633734885465-70552afc2631?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة صيفية متنوعة' },
+  { src: 'https://images.unsplash.com/photo-1674954273653-a87f985f0e2e?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة منقوشة' },
+  { src: 'https://images.unsplash.com/photo-1706245382564-d62d985cce54?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة وردية' },
+  { src: 'https://images.unsplash.com/photo-1688461683306-762cb145f755?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سباحة بجانب المسبح' },
+  { src: 'https://images.unsplash.com/photo-1760533534882-16da10d98c4f?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة ملونة' },
+  { src: 'https://images.unsplash.com/photo-1598095512263-8e31b6c75015?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة صيفية في منتجع' },
+  { src: 'https://images.unsplash.com/photo-1758178192172-3e7535c3dc10?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة في المسبح' },
+  { src: 'https://images.unsplash.com/photo-1656747528472-3b01f07abe44?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة شاطئية أنيقة' },
+  { src: 'https://images.unsplash.com/photo-1670022002797-2a2354c94ab5?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة سباحة على الشاطئ' },
+  { src: 'https://images.unsplash.com/photo-1784218343216-caab260bd3d5?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة زاهية' },
+  { src: 'https://images.unsplash.com/photo-1745571735671-d733e98797d1?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بإطلالة صيفية متنوعة' },
+  { src: 'https://images.unsplash.com/photo-1647966105337-a04b2f96c15d?auto=format&fit=crop&fm=jpg&q=82&w=1200', alt: 'امرأة بالغة بملابس سباحة في أجواء بحرية' },
 ]
 
 export default function Landing() {
