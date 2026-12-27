@@ -1,41 +1,28 @@
 import { useMemo } from 'react'
-import { db } from '../lib/db'
 import { useLiveShared } from '../lib/useLive'
 import { C } from './data'
+import { supabase } from '../lib/supabase-client.js'
 
-// Read state for a conversation, kept in its own collection so no message row is
-// ever rewritten (messages stay immutable). Two rows per reader:
-//
-//   read_<channel>_<userId>   only the reader (and the app owner) can read it
-//                             -> unread dots on the conversation list
-//   seen_<channel>_<userId>   only the OTHER side of that conversation can read it
-//                             -> the "seen" mark under the reader's last message
-//
-// Neither row carries message content, and no third account can read either one.
+// Read state is one row per user and conversation in Supabase chat_reads.
+// A user can read their own row; other members of that same conversation can see
+// the timestamp needed for the "seen" mark. No message content is stored here.
 
 const THROTTLE_MS = 15000
 const lastWrite = new Map()
 
 export async function markRead(channelId, meId, otherId) {
-  if (!channelId || !meId) return
-  const key = `${channelId}|${otherId || ''}`
+  if (!channelId || !meId || !supabase) return
+  const key = `${channelId}|${meId}`
   const now = Date.now()
   if (now - (lastWrite.get(key) || 0) < THROTTLE_MS) return
   lastWrite.set(key, now)
 
-  const at = new Date().toISOString()
-  const row = { channelId, userId: meId, lastReadAt: at }
-  const writes = [
-    db.upsertShared(C.chatReads, row, `read_${channelId}_${meId}`, { visibleTo: 'creator-and-admin' })
-      .catch(() => null),
-  ]
-  if (otherId) {
-    writes.push(
-      db.upsertShared(C.chatReads, row, `seen_${channelId}_${meId}`, { visibleTo: `user:${otherId}` })
-        .catch(() => null),
-    )
-  }
-  await Promise.all(writes)
+  const { error } = await supabase.from('chat_reads').upsert({
+    channel_id: channelId,
+    user_id: meId,
+    last_read_at: new Date().toISOString(),
+  }, { onConflict: 'user_id,channel_id' })
+  if (error) throw error
 }
 
 // My own read positions: map channelId -> lastReadAt
@@ -45,7 +32,6 @@ export function useMyReads(meId) {
     const map = new Map()
     for (const r of data || []) {
       if (!r || r.userId !== meId || !r.channelId) continue
-      if (!String(r.id || '').startsWith('read_')) continue
       map.set(r.channelId, r.lastReadAt || '')
     }
     return map
@@ -58,7 +44,7 @@ export function usePeerReadAt(channelId, peerId) {
   return useMemo(() => {
     if (!channelId || !peerId) return ''
     const row = (data || []).find(
-      (r) => r && r.channelId === channelId && r.userId === peerId && String(r.id || '').startsWith('seen_'),
+      (r) => r && r.channelId === channelId && r.userId === peerId,
     )
     return row?.lastReadAt || ''
   }, [data, channelId, peerId])

@@ -11,7 +11,9 @@ export const C = {
   calls: 'calls',
   hostApps: 'host_applications',
   hostProfiles: 'host_profiles',
-  hostStatus: 'host_status',
+  // Availability is a column on host_profiles in NAYA; the old standalone host_status
+  // collection belonged to the retired Whacka data service.
+  hostStatus: 'host_profiles',
   packages: 'coin_packages',
   payments: 'payments',
   gifts: 'gifts',
@@ -185,19 +187,23 @@ export async function loadSettings() {
 }
 
 export async function saveSettings(patch, actor) {
-  await db.upsertShared(C.settings, patch, 'main', { visibleTo: 'public' })
-  await logAudit('settings.update', patch, actor)
+  if (!supabase) throw new Error('NAYA Supabase is not configured.')
+  const { error } = await supabase.rpc('naya_admin_update_settings', { p_patch: patch || {} })
+  if (error) throw error
 }
 
 export async function logAudit(action, details, actor) {
   try {
-    await db.insertShared(C.audit, {
-      action,
-      details: JSON.stringify(details || {}).slice(0, 800),
-      actorId: actor?.id || auth.getCurrentUser()?.id || null,
-      actorEmail: actor?.email || auth.getCurrentUser()?.email || null,
-    }, undefined, { groupId: GROUP })
-  } catch { /* audit failures must never block the action */ }
+    if (!supabase) return
+    const { error } = await supabase.rpc('naya_admin_log_audit', {
+      p_action: String(action || 'admin.action').slice(0, 80),
+      p_details: details && typeof details === 'object' ? details : {},
+    })
+    if (error) throw error
+  } catch (error) {
+    // Audit failure must never undo the already completed business operation.
+    console.warn('[NAYA audit] could not write admin audit event:', error?.message || error)
+  }
 }
 
 // ── Profiles ────────────────────────────────────────────────
@@ -327,8 +333,7 @@ export async function sendSupportMessage({ subject, body, userName }) {
     body: (body || '').slice(0, 2000),
     status: 'open',
     reply: '',
-  }, undefined, { groupId: GROUP, visibleTo: 'creator-and-admin' })
-  await logAudit('support.create', { id: row?.id, subject })
+  })
   return row
 }
 
@@ -361,10 +366,7 @@ export async function markAllNotificationsRead(ids) {
 export async function blockUser(targetId) {
   const me = auth.getCurrentUser()
   if (!me) return
-  await db.insertShared(C.blocks, { ownerId: me.id, targetId }, `${me.id}:${targetId}`, {
-    groupId: GROUP,
-    visibleTo: 'creator-and-admin',
-  })
+  await db.insertShared(C.blocks, { ownerId: me.id, targetId }, `${me.id}:${targetId}`)
 }
 
 export async function unblockUser(targetId) {
