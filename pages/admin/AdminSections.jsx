@@ -1033,25 +1033,25 @@ export function GiftsSection({ profile }) {
       await logAudit('gift.create', form, profile)
       setForm({ icon: '🎁', image: '', nameAr: '', nameEn: '', price: 10 })
       setToast(t('saved'))
-    } catch { setToast(t('error')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر حفظ الهدية'}`) } finally { setBusy(false) }
   }
 
   const toggle = async (g) => {
-    try { await db.updateShared(C.gifts, g.id, { hidden: !g.hidden }) } catch { setToast(t('error')) }
+    try { await db.updateShared(C.gifts, g.id, { hidden: !g.hidden }); setToast(t('saved')) } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تغيير حالة الهدية'}`) }
   }
 
   const updatePrice = async (g, price) => {
     try {
       await db.updateShared(C.gifts, g.id, { price: Number(price) })
       setToast(t('saved'))
-    } catch { setToast(t('error')) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تحديث السعر'}`) }
   }
 
   const updateImage = async (g, image) => {
     try {
       await db.updateShared(C.gifts, g.id, { image: image.trim() })
       setToast(t('saved'))
-    } catch { setToast(t('error')) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تحديث الصورة'}`) }
   }
 
   return (
