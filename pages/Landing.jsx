@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck, Sparkles, MessageCircle, Video, Heart } from 'lucide-react'
 import { auth } from '../lib/auth'
+import { supabase } from '../lib/supabase-client'
 import { useLang } from '../hooks/i18n'
 import { BrandLockup, Logo, Btn, Toast } from '../components/ui'
 
@@ -40,13 +41,27 @@ export default function Landing() {
   const [busy, setBusy] = useState(false)
   const [toast, setToast] = useState('')
   const [activeSlide, setActiveSlide] = useState(0)
+  const [slides, setSlides] = useState(heroSlides)
 
   useEffect(() => {
+    let alive = true
+    supabase?.from('naya_hero_images').select('id,image_url,alt_ar,sort_order').eq('active', true).order('sort_order', { ascending: true })
+      .then(({ data, error }) => {
+        if (!alive || error || !Array.isArray(data) || !data.length) return
+        setSlides(data.map(row => ({ src: row.image_url, alt: row.alt_ar || 'صورة ترحيبية', id: row.id })))
+        setActiveSlide(0)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [])
+
+  useEffect(() => {
+    if (slides.length < 2) return undefined
     const timer = window.setInterval(() => {
-      setActiveSlide(current => (current + 1) % heroSlides.length)
+      setActiveSlide(current => (current + 1) % slides.length)
     }, 4500)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [slides.length])
 
   const signIn = async () => {
     setBusy(true)
@@ -60,7 +75,7 @@ export default function Landing() {
   }
 
   const moveSlide = (direction) => {
-    setActiveSlide(current => (current + direction + heroSlides.length) % heroSlides.length)
+    setActiveSlide(current => (current + direction + slides.length) % slides.length)
   }
 
   return (
@@ -108,7 +123,7 @@ export default function Landing() {
                 <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-violet-600/25 via-fuchsia-600/10 to-amber-300/10 blur-2xl" />
                 <div className="relative overflow-hidden rounded-[2rem] border border-violet-400/20 bg-[#130d24] shadow-2xl shadow-violet-950/40">
                   <div className="relative aspect-[4/5] max-h-[520px]">
-                    {heroSlides.map((slide, index) => (
+                    {slides.map((slide, index) => (
                       <img
                         key={slide.src}
                         src={slide.src}
@@ -128,7 +143,7 @@ export default function Landing() {
                       <div className="mt-4 flex items-center justify-between">
                         <button type="button" onClick={() => moveSlide(-1)} aria-label="الصورة السابقة" className="grid h-10 w-10 place-items-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur"><ChevronRight size={20} /></button>
                         <div className="flex items-center gap-2">
-                          {heroSlides.map((slide, index) => (
+                          {slides.map((slide, index) => (
                             <button key={slide.src} type="button" onClick={() => setActiveSlide(index)} aria-label={`عرض الصورة ${index + 1}`} className={`h-2.5 rounded-full transition-all ${index === activeSlide ? 'w-7 bg-fuchsia-400' : 'w-2.5 bg-white/45'}`} />
                           ))}
                         </div>
