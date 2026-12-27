@@ -184,18 +184,17 @@ export default function SettingsCenter({ access }) {
         </div>
       ) : null}
 
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {GROUPS.map((g) => (
-          <button
-            key={g.key}
-            onClick={() => setOpen(g.key)}
-            className={`shrink-0 rounded-xl px-3 py-2 text-[11px] font-semibold flex items-center gap-1.5 min-h-[38px] ${open === g.key ? 'bg-amber-400/20 text-amber-100' : 'bg-white/5 text-slate-400'}`}
-          >
-            <g.icon size={12} /> {L(TITLES[g.key][0], TITLES[g.key][1])}
-          </button>
-        ))}
-      </div>
-
+      <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
+        <aside className="rounded-2xl bg-[#0f1220] border border-white/10 p-2 space-y-1 md:sticky md:top-4">
+          <p className="px-3 py-2 text-[10px] font-bold text-slate-500">{L('قائمة الإعدادات','SETTINGS MENU')}</p>
+          {GROUPS.map((g) => (
+            <button key={g.key} onClick={() => setOpen(g.key)}
+              className={`w-full rounded-xl px-3 py-3 text-[12px] font-semibold flex items-center gap-2.5 text-start transition ${open === g.key ? 'bg-amber-400/15 text-amber-100 border border-amber-300/20' : 'text-slate-400 hover:bg-white/5 border border-transparent'}`}>
+              <g.icon size={15} /><span className="flex-1">{L(TITLES[g.key][0], TITLES[g.key][1])}</span><span className="text-slate-600">‹</span>
+            </button>
+          ))}
+        </aside>
+        <section className="min-w-0 space-y-3">
       {GROUPS.filter((g) => g.key === open).map((g) => (
         <div key={g.key} className="rounded-2xl bg-[#0f1220] border border-white/10 p-4 space-y-3">
           <h3 className="text-sm font-bold text-white flex items-center gap-1.5"><g.icon size={14} className="text-amber-300" /> {L(TITLES[g.key][0], TITLES[g.key][1])}</h3>
@@ -246,6 +245,9 @@ export default function SettingsCenter({ access }) {
           </p>
         </div>
       ))}
+
+        </section>
+      </div>
 
       <div className="rounded-2xl border border-white/10 bg-[#0b0e18] p-4 flex items-start gap-2">
         <Badge tone={dirty ? 'gold' : 'slate'}>{dirty ? L('تغييرات غير محفوظة', 'Unsaved changes') : L('محفوظ', 'Saved')}</Badge>
