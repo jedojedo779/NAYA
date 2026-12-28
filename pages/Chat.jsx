@@ -155,7 +155,6 @@ export default function Chat({ profile }) {
     if (!other?.id || startingCall) return
     if (!service || other.allowCalls === false) return setToast(t('callNotEligible'))
     if (!service.available) return setToast(t('notAvailableForCalls'))
-    if (settings?.callsEnabled === false || settings?.callsMaintenance === true) return setToast(t('callsPaused'))
     if (blocked) return setToast(t('blockedNotice'))
     setStartingCall(true)
     try {
