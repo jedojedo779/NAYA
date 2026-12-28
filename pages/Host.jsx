@@ -473,7 +473,6 @@ function HostForm({ profile, existing, moreInfo = false, onDone }) {
     fullName: existing?.fullName || profile?.displayName || '',
     country: existing?.country || profile?.country || COUNTRIES[0],
     age: existing?.age || profile?.age || '',
-    idNumber: existing?.idNumber || '',
     payoutMethod: existing?.payoutMethod || 'bank',
     payoutAccount: existing?.payoutAccount || '',
     bio: existing?.bio || '',
@@ -486,7 +485,6 @@ function HostForm({ profile, existing, moreInfo = false, onDone }) {
   const submit = async () => {
     setErr('')
     if (!form.fullName.trim()) return setErr(t('nameRequired'))
-    if (!form.idNumber.trim()) return setErr(t('idInfo'))
     if (Number(form.age) < 18) return setErr(t('mustBeAdult'))
     if (!terms && !existing) return setErr(t('mustAcceptTerms'))
     setBusy(true)
@@ -495,7 +493,6 @@ function HostForm({ profile, existing, moreInfo = false, onDone }) {
         fullName: form.fullName,
         country: form.country,
         age: Number(form.age) || null,
-        idNumber: form.idNumber,
         payoutMethod: form.payoutMethod,
         payoutAccount: form.payoutAccount,
         bio: form.bio,
@@ -536,9 +533,6 @@ function HostForm({ profile, existing, moreInfo = false, onDone }) {
           </Field>
           <Field label={t('age')}><Input type="number" min={18} value={form.age} onChange={set('age')} /></Field>
         </div>
-        <Field label={`${t('idInfo')} — ${t('idNumber')}`}>
-          <Input value={form.idNumber} onChange={set('idNumber')} dir="ltr" placeholder="••••••••" />
-        </Field>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label={t('payoutMethod')}>
             <Select value={form.payoutMethod} onChange={set('payoutMethod')}>
