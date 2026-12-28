@@ -134,9 +134,9 @@ export const DEFAULT_PACKAGES = [
 // dashboard (name, account, instructions, visibility) — nothing is hardcoded in a
 // screen, so changing a bank account never needs a rebuild.
 export const DEFAULT_PAYMENT_METHODS = [
-  { id: 'pm-vodafone', nameAr: 'فودافون كاش', nameEn: 'Vodafone Cash', account: '', holder: '', logo: '', detailAr: 'أرسل المبلغ إلى رقم المحفظة ثم أدخل رقم العملية.', detailEn: 'Send the amount to the wallet number, then enter the transaction id.', order: 1, hidden: false },
-  { id: 'pm-instapay', nameAr: 'إنستاباي', nameEn: 'InstaPay', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ على حساب إنستاباي ثم أدخل رقم العملية.', detailEn: 'Transfer to the InstaPay account, then enter the transaction id.', order: 2, hidden: false },
-  { id: 'pm-bank', nameAr: 'تحويل بنكي', nameEn: 'Bank transfer', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ ثم أدخل رقم عملية التحويل.', detailEn: 'Transfer the amount, then enter the transfer reference.', order: 3, hidden: false },
+  { id: 'pm-vodafone', nameAr: 'فودافون كاش', nameEn: 'Vodafone Cash', account: '', holder: '', logo: '', detailAr: 'أرسل المبلغ إلى رقم المحفظة ثم أدخل رقم العملية.', detailEn: 'Send the amount to the wallet number, then enter the transaction id.', order: 1, hidden: true },
+  { id: 'pm-instapay', nameAr: 'إنستاباي', nameEn: 'InstaPay', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ على حساب إنستاباي ثم أدخل رقم العملية.', detailEn: 'Transfer to the InstaPay account, then enter the transaction id.', order: 2, hidden: true },
+  { id: 'pm-bank', nameAr: 'تحويل بنكي', nameEn: 'Bank transfer', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ ثم أدخل رقم عملية التحويل.', detailEn: 'Transfer the amount, then enter the transfer reference.', order: 3, hidden: true },
 ]
 
 // Names the owner picks from when adding a rail — picking one fills both languages,
@@ -285,10 +285,10 @@ export function money(amount, settings) {
 export async function loadPaymentMethods() {
   try {
     const rows = await db.selectShared(C.paymentMethods, {}, { limit: 30 })
-    const list = (rows || []).filter((m) => !m.hidden)
-    return list.length ? list.sort((a, b) => (a.order || 0) - (b.order || 0)) : DEFAULT_PAYMENT_METHODS
+    const list = (rows || []).filter((m) => !m.hidden && String(m.account || '').trim().length > 0)
+    return list.sort((a, b) => (a.order || 0) - (b.order || 0))
   } catch {
-    return DEFAULT_PAYMENT_METHODS
+    return []
   }
 }
 
