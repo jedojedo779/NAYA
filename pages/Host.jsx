@@ -570,9 +570,14 @@ function HostForm({ profile, existing, moreInfo = false, onDone }) {
 function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone, toast, canConvert = true }) {
   const { t, lang } = useLang()
   const [amount, setAmount] = useState('')
-  const [method, setMethod] = useState('bank')
+  const [method, setMethod] = useState('instapay')
   const [account, setAccount] = useState('')
   const [busy, setBusy] = useState(false)
+  const payoutRate = Math.max(0, Number(settings?.payoutRate) || 0)
+  const currencySymbol = settings?.currencySymbol || 'ج.م'
+  const amountCoins = Math.max(0, Math.floor(Number(amount) || 0))
+  const estimatedCash = Math.round(amountCoins * payoutRate * 100) / 100
+  const methodLabels = { instapay: lang === 'ar' ? 'إنستا باي' : 'InstaPay', vodafone_cash: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', bank: lang === 'ar' ? 'حساب بنكي' : 'Bank account' }
   // the money request goes through one reviewed path (coins held once, refunded once
   // if rejected) — the same flow the coin store uses
   const keyRef = useRef(null)
@@ -585,6 +590,9 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
     if (!amt || (minW > 0 && amt < minW)) return toast(t('belowConvertMin'))
     if (maxW > 0 && amt > maxW) return toast(t('aboveConvertMax'))
     if (amt > wallet.earnings) return toast(t('convertNotEnough'))
+    if (!['instapay', 'vodafone_cash', 'bank'].includes(method)) return toast(lang === 'ar' ? 'اختر طريقة سحب صحيحة' : 'Choose a valid withdrawal method')
+    if (!account.trim()) return toast(lang === 'ar' ? 'أدخل بيانات وسيلة السحب أولاً' : 'Enter your payout details first')
+    if (payoutRate <= 0) return toast(lang === 'ar' ? 'سعر تحويل الكوينز غير مضبوط حالياً' : 'Coin conversion rate is not configured')
     setBusy(true)
     try {
       if (!keyRef.current) {
@@ -604,6 +612,8 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
         BELOW_MIN: t('belowConvertMin'),
         ABOVE_MAX: t('aboveConvertMax'),
         NOT_ENOUGH_EARNINGS: t('convertNotEnough'),
+        BAD_METHOD: lang === 'ar' ? 'طريقة السحب غير مدعومة' : 'Unsupported withdrawal method',
+        ACCOUNT_REQUIRED: lang === 'ar' ? 'بيانات السحب مطلوبة' : 'Payout details are required',
       }
       toast(map[e?.code] || t('error'))
     } finally { setBusy(false) }
@@ -625,25 +635,37 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
     <>
       {canConvert ? (
         <Card>
-          <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2"><Wallet size={15} className="text-amber-300" /> {t('requestWithdrawal')}</h3>
-          <div className="grid sm:grid-cols-3 gap-3">
-            <Field label={`${t('withdrawalAmount')} (${t('coins')})`}>
-              <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={String(minW)} />
+          <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2"><Wallet size={15} className="text-amber-300" /> {lang === 'ar' ? 'تحويل الكوينز' : 'Convert Coins'}</h3>
+          <div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 mb-3 space-y-1">
+            <p className="text-[11px] text-amber-100/70">{lang === 'ar' ? 'سعر التحويل الحالي' : 'Current conversion rate'}</p>
+            <p className="text-sm font-bold text-amber-200" dir="ltr">1 {lang === 'ar' ? 'كوين' : 'coin'} = {payoutRate.toLocaleString('en-US', { maximumFractionDigits: 4 })} {currencySymbol}</p>
+            <p className="text-[10px] text-violet-200/50">{lang === 'ar' ? 'القيمة النهائية تُثبت عند إرسال الطلب.' : 'The final value is locked when you submit the request.'}</p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Field label={lang === 'ar' ? 'عدد الكوينز المراد تحويلها' : 'Coins to convert'}>
+              <Input type="number" min={minW || 1} max={Math.min(maxW || wallet.earnings, wallet.earnings)} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={String(minW)} />
             </Field>
-            <Field label={t('withdrawalMethod')}>
-              <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-                <option value="bank">Bank</option>
-                <option value="paypal">PayPal</option>
-                <option value="wallet">Wallet</option>
+            <div className="rounded-xl naya-soft px-3 py-2.5 flex flex-col justify-center">
+              <p className="text-[10px] text-violet-200/55">{lang === 'ar' ? 'المبلغ المتوقع استلامه' : 'Estimated payout'}</p>
+              <p className="text-xl font-extrabold text-emerald-200 mt-1">{estimatedCash.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currencySymbol}</p>
+              <p className="text-[10px] text-violet-300/45">{lang === 'ar' ? 'رصيدك القابل للسحب' : 'Available earnings'}: {Number(wallet.earnings || 0).toLocaleString('en-US')} {t('coins')}</p>
+            </div>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3 mt-3">
+            <Field label={lang === 'ar' ? 'طريقة السحب' : 'Withdrawal method'}>
+              <Select value={method} onChange={(e) => { setMethod(e.target.value); setAccount('') }}>
+                <option value="instapay">{methodLabels.instapay}</option>
+                <option value="vodafone_cash">{methodLabels.vodafone_cash}</option>
+                <option value="bank">{methodLabels.bank}</option>
               </Select>
             </Field>
-            <Field label={t('withdrawalAccount')}>
-              <Input value={account} onChange={(e) => setAccount(e.target.value)} dir="ltr" />
+            <Field label={method === 'instapay' ? (lang === 'ar' ? 'عنوان الدفع أو رقم إنستا باي' : 'InstaPay address or number') : method === 'vodafone_cash' ? (lang === 'ar' ? 'رقم فودافون كاش' : 'Vodafone Cash number') : (lang === 'ar' ? 'رقم الحساب أو IBAN واسم البنك' : 'Account number or IBAN and bank name')}>
+              <Input value={account} onChange={(e) => setAccount(e.target.value)} dir="ltr" placeholder={method === 'instapay' ? 'name@instapay' : method === 'vodafone_cash' ? '01xxxxxxxxx' : 'IBAN / Account details'} />
             </Field>
           </div>
           <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
-            <p className="text-[11px] text-violet-300/50">{t('minWithdrawal')}: {minW} {t('coins')} · {t('withdrawable')}: {wallet.earnings}</p>
-            <Btn onClick={submit} loading={busy}><ArrowUpRight size={15} /> {t('requestWithdrawal')}</Btn>
+            <p className="text-[11px] text-violet-300/50">{t('minWithdrawal')}: {minW} {t('coins')} · {lang === 'ar' ? 'الحد الأقصى' : 'Maximum'}: {maxW || '—'} {t('coins')}</p>
+            <Btn onClick={submit} loading={busy} disabled={!amountCoins || !account.trim() || estimatedCash <= 0}><ArrowUpRight size={15} /> {lang === 'ar' ? 'إرسال طلب السحب' : 'Submit withdrawal'}</Btn>
           </div>
         </Card>
       ) : (
@@ -663,7 +685,7 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
               <div key={w.id} className="naya-card p-3.5 flex items-center gap-3">
                 <span className="w-9 h-9 rounded-xl naya-soft grid place-items-center shrink-0"><ArrowUpRight size={15} className="text-amber-300" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-white">{w.amount} {t('coins')} · {w.method}</p>
+                  <p className="text-sm font-semibold text-white">{w.amount} {t('coins')} · {methodLabels[w.method] || w.method} · {Number(w.money || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {currencySymbol}</p>
                   <p className="text-[11px] text-violet-300/50">{fmtDate(w.createdAt, lang)}{w.adminNote ? ` · ${w.adminNote}` : ''}</p>
                   {w.paymentRef ? <p className="text-[10px] text-emerald-300/70" dir="ltr">{w.paymentRef}</p> : null}
                 </div>
