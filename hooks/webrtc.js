@@ -43,7 +43,7 @@ const METERED_TURN_API_KEY = (import.meta.env.VITE_METERED_TURN_API_KEY || '').t
 async function loadIceServers() {
   if (!METERED_DOMAIN || !METERED_TURN_API_KEY) return FALLBACK_ICE_SERVERS
   try {
-    const domain = METERED_DOMAIN.replace(/^https?:\\/\\//i, '').replace(/\\/$/, '')
+    const domain = METERED_DOMAIN.replace(/^https?:\/\//i, '').replace(/\/$/, '')
     const response = await fetch(
       `https://${domain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_TURN_API_KEY)}`,
       { method: 'GET', headers: { Accept: 'application/json' } },
