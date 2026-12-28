@@ -148,7 +148,7 @@ export async function requestConversion({ coins, method, account, profile, idemp
   })
   if (error) {
     const raw=String(error.message||'')
-    const code=['NOT_ELIGIBLE','NOT_ENOUGH_EARNINGS','RATE_MISSING','BELOW_MIN','ABOVE_MAX','BAD_AMOUNT'].find(x=>raw.includes(x))
+    const code=['NOT_ELIGIBLE','NOT_ENOUGH_EARNINGS','RATE_MISSING','BELOW_MIN','ABOVE_MAX','BAD_AMOUNT','BAD_METHOD','ACCOUNT_REQUIRED'].find(x=>raw.includes(x))
     throw fail(code||'WITHDRAWAL_REQUEST_FAILED',code||raw)
   }
   return data || null
