@@ -21,6 +21,7 @@ export default function Messages() {
   const [newOpen, setNewOpen] = useState(false)
   const [q, setQ] = useState('')
   const { data: profiles } = useLiveShared(C.profiles, { limit: 300 })
+  const { data: notificationRows } = useLiveShared(C.notifications, { limit: 100, order: '-createdAt' })
   const suspendedIds = useSuspendedIds()
   const onlineIds = useOnlineIds(me)
   const myReads = useMyReads(me?.id)
@@ -36,7 +37,7 @@ export default function Messages() {
     }
     load()
     return () => { alive = false }
-  }, [])
+  }, [notificationRows?.length])
 
   const start = async (userId) => {
     try {

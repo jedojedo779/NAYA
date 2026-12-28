@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, NavLink } from 'react-router-dom'
 import { Home as HomeIcon, Compass, MessageCircle, Wallet as WalletIcon, User, Phone, Bell, Settings as SettingsIcon, PhoneCall, LogOut, Languages, ShieldCheck } from 'lucide-react'
 import { auth } from './lib/auth'
 import { db } from './lib/db'
+import { useLiveShared } from './lib/useLive'
 import { LangProvider, useLang } from './hooks/i18n'
 import { getMyProfile, C } from './hooks/data'
 import { useSuspendedIds, isSuspended } from './hooks/suspension'
@@ -74,11 +75,34 @@ function AppShell({ profile, user }) {
   const location = useLocation()
   const isChat = location.pathname.startsWith('/messages/')
   const isOwner = auth.isAppOwner()
+  const { data: notifications } = useLiveShared(C.notifications, { limit: 100, order: '-createdAt' })
+  const [newMessageNotice, setNewMessageNotice] = useState(null)
+  const seenNotificationIds = useRef(new Set())
+
+  useEffect(() => {
+    const mine = (notifications || []).filter((n) => n.userId === user?.id)
+    if (!seenNotificationIds.current.size) {
+      mine.forEach((n) => seenNotificationIds.current.add(n.id))
+      return
+    }
+    const fresh = mine.filter((n) => n.type === 'message' && !seenNotificationIds.current.has(n.id))
+    mine.forEach((n) => seenNotificationIds.current.add(n.id))
+    if (fresh.length) setNewMessageNotice(fresh.sort((x, y) => new Date(y.createdAt) - new Date(x.createdAt))[0])
+  }, [notifications, user?.id])
 
   return (
     <div className="h-full flex bg-[rgb(var(--color-bg))]">
       {/* a ringing video call is visible from every screen, not just /calls */}
       <IncomingCallBanner />
+      {newMessageNotice ? (
+        <button
+          onClick={() => { const link = newMessageNotice.link; setNewMessageNotice(null); if (link) navigate(link) }}
+          className="fixed top-3 end-3 z-[55] max-w-[min(92vw,380px)] rounded-2xl border border-violet-400/30 bg-[#171028]/95 backdrop-blur-xl px-4 py-3 text-start shadow-2xl naya-rise"
+        >
+          <span className="block text-xs font-bold text-violet-100">{lang === 'ar' ? newMessageNotice.titleAr : newMessageNotice.titleEn}</span>
+          <span className="block text-[11px] text-violet-200/70 mt-1 line-clamp-2">{lang === 'ar' ? newMessageNotice.bodyAr : newMessageNotice.bodyEn}</span>
+        </button>
+      ) : null}
       {/* desktop sidebar */}
       <aside className="hidden md:flex md:w-60 shrink-0 flex-col border-e border-violet-500/10 bg-[#0b0817]/80 p-4 gap-1">
         <button onClick={() => navigate('/')} className="flex items-center gap-2.5 px-2 py-3 mb-2">

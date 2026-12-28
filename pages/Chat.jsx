@@ -12,6 +12,7 @@ import GiftPicker from '../components/GiftPicker'
 import GiftEffect from '../components/GiftEffect'
 import { useOnlineIds, useTyping } from '../hooks/presence'
 import { markRead, usePeerReadAt } from '../hooks/reads'
+import { startCall } from '../hooks/calls'
 import { Avatar, Spinner, Toast, Coin } from '../components/ui'
 
 export default function Chat({ profile }) {
@@ -26,6 +27,7 @@ export default function Chat({ profile }) {
   const [uploading, setUploading] = useState(false)
   const [other, setOther] = useState(null)
   const [toast, setToast] = useState('')
+  const [startingCall, setStartingCall] = useState(false)
   const [settings, setSettings] = useState(null)
   const [service, setService] = useState(null)
   // the other person's own privacy setting: they may have switched messaging off
@@ -150,11 +152,26 @@ export default function Chat({ profile }) {
   }
 
   const placeCall = async (type) => {
-    if (!other?.id) return
-    if (!service) return setToast(t('callNotEligible'))
+    if (!other?.id || startingCall) return
+    if (!service || other.allowCalls === false) return setToast(t('callNotEligible'))
     if (!service.available) return setToast(t('notAvailableForCalls'))
-    // the confirmation sheet with the per-minute cost lives on the profile screen
-    navigate(`/u/${other.id}`, { state: { call: type } })
+    if (blocked) return setToast(t('blockedNotice'))
+    setStartingCall(true)
+    try {
+      await startCall({
+        caller: { ...me, displayName: profile?.displayName, avatarUrl: profile?.avatarUrl },
+        callee: other,
+      })
+      setToast(t('callRequestSent'))
+      navigate('/calls')
+    } catch (error) {
+      if (error?.code === 'INSUFFICIENT') setToast(t('insufficientCoins'))
+      else if (error?.code === 'NOT_AVAILABLE') setToast(t('notAvailableForCalls'))
+      else if (error?.code === 'NOT_HOST') setToast(t('callNotEligible'))
+      else setToast(t('error'))
+    } finally {
+      setStartingCall(false)
+    }
   }
 
   const name = other?.displayName || t('conversation')
@@ -191,7 +208,8 @@ export default function Chat({ profile }) {
         {service?.available && settings?.callsEnabled !== false && settings?.callsMaintenance !== true ? (
           <button
             onClick={() => placeCall('video')}
-            className="w-10 h-10 rounded-xl naya-soft grid place-items-center text-violet-200 hover:bg-violet-500/20"
+            disabled={startingCall}
+            className="w-10 h-10 rounded-xl naya-soft grid place-items-center text-violet-200 hover:bg-violet-500/20 disabled:opacity-50"
             aria-label={t('videoCall')}
             title={t('videoCall')}
           >
