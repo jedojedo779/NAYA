@@ -577,7 +577,7 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
   const currencySymbol = settings?.currencySymbol || 'ج.م'
   const amountCoins = Math.max(0, Math.floor(Number(amount) || 0))
   const estimatedCash = Math.round(amountCoins * payoutRate * 100) / 100
-  const methodLabels = { instapay: lang === 'ar' ? 'إنستا باي' : 'InstaPay', vodafone_cash: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', bank: lang === 'ar' ? 'حساب بنكي' : 'Bank account' }
+  const methodLabels = { instapay: lang === 'ar' ? 'إنستا باي' : 'InstaPay', vodafone: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', bank: lang === 'ar' ? 'حساب بنكي' : 'Bank account' }
   // the money request goes through one reviewed path (coins held once, refunded once
   // if rejected) — the same flow the coin store uses
   const keyRef = useRef(null)
@@ -590,7 +590,7 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
     if (!amt || (minW > 0 && amt < minW)) return toast(t('belowConvertMin'))
     if (maxW > 0 && amt > maxW) return toast(t('aboveConvertMax'))
     if (amt > wallet.earnings) return toast(t('convertNotEnough'))
-    if (!['instapay', 'vodafone_cash', 'bank'].includes(method)) return toast(lang === 'ar' ? 'اختر طريقة سحب صحيحة' : 'Choose a valid withdrawal method')
+    if (!['instapay', 'vodafone', 'bank'].includes(method)) return toast(lang === 'ar' ? 'اختر طريقة سحب صحيحة' : 'Choose a valid withdrawal method')
     if (!account.trim()) return toast(lang === 'ar' ? 'أدخل بيانات وسيلة السحب أولاً' : 'Enter your payout details first')
     if (payoutRate <= 0) return toast(lang === 'ar' ? 'سعر تحويل الكوينز غير مضبوط حالياً' : 'Coin conversion rate is not configured')
     setBusy(true)
@@ -655,11 +655,11 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
             <Field label={lang === 'ar' ? 'طريقة السحب' : 'Withdrawal method'}>
               <Select value={method} onChange={(e) => { setMethod(e.target.value); setAccount('') }}>
                 <option value="instapay">{methodLabels.instapay}</option>
-                <option value="vodafone_cash">{methodLabels.vodafone_cash}</option>
+                <option value="vodafone">{methodLabels.vodafone}</option>
                 <option value="bank">{methodLabels.bank}</option>
               </Select>
             </Field>
-            <Field label={method === 'instapay' ? (lang === 'ar' ? 'عنوان الدفع أو رقم إنستا باي' : 'InstaPay address or number') : method === 'vodafone_cash' ? (lang === 'ar' ? 'رقم فودافون كاش' : 'Vodafone Cash number') : (lang === 'ar' ? 'رقم الحساب أو IBAN واسم البنك' : 'Account number or IBAN and bank name')}>
+            <Field label={method === 'instapay' ? (lang === 'ar' ? 'عنوان الدفع أو رقم إنستا باي' : 'InstaPay address or number') : method === 'vodafone' ? (lang === 'ar' ? 'رقم فودافون كاش' : 'Vodafone Cash number') : (lang === 'ar' ? 'رقم الحساب أو IBAN واسم البنك' : 'Account number or IBAN and bank name')}>
               <Input value={account} onChange={(e) => setAccount(e.target.value)} dir="ltr" placeholder={method === 'instapay' ? 'name@instapay' : method === 'vodafone_cash' ? '01xxxxxxxxx' : 'IBAN / Account details'} />
             </Field>
           </div>
