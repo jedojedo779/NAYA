@@ -109,7 +109,7 @@ export function AnalyticsSection() {
         db.sumShared(C.calls, 'hostEarnings', { ...f, status: 'completed' }),
         db.groupByShared(C.calls, 'status', { filters: f }),
         db.countShared(C.withdrawals, f),
-        db.sumShared(C.withdrawals, 'coins', f),
+        db.sumShared(C.withdrawals, 'amount', f),
         db.sumShared(C.withdrawals, 'money', { ...f, status: 'paid' }),
         db.groupByShared(C.withdrawals, 'status', { filters: f }),
       ])
