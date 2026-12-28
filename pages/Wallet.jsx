@@ -372,7 +372,7 @@ export default function WalletPage({ profile }) {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Btn variant="soft" onClick={() => { try { localStorage.setItem(`naya:offer-dismissed:${me?.id}:${offerPopup.id}`, '1') } catch {}; setOfferPopup(null) }}>إغلاق العرض</Btn>
-              <Btn onClick={() => { const selected = offerPopup; setOfferPopup(null); buyPackage(selected) }}>الدخول للعرض والشحن</Btn>
+              <Btn onClick={() => { const selected = offerPopup; try { localStorage.setItem(`naya:offer-dismissed:${me?.id}:${selected.id}`, '1') } catch {}; setOfferPopup(null); buyPackage(selected) }}>الدخول للعرض والشحن</Btn>
             </div>
           </div>
         </div>

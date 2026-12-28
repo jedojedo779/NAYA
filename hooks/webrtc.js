@@ -25,11 +25,40 @@ import { GROUP } from './data'
  */
 export const SIGNALS = 'call_signals'
 
-const ICE_SERVERS = [
+const FALLBACK_ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
   { urls: 'stun:stun.cloudflare.com:3478' },
 ]
+
+const METERED_DOMAIN = (import.meta.env.VITE_METERED_DOMAIN || '').trim()
+const METERED_TURN_API_KEY = (import.meta.env.VITE_METERED_TURN_API_KEY || '').trim()
+
+/**
+ * Metered's credential-scoped API key is designed to be used by clients.
+ * It can only retrieve ICE servers for its own TURN credential; never use the
+ * account-wide Secret Key here. If Metered is not configured or unavailable,
+ * retain STUN-only connectivity rather than preventing direct peer calls.
+ */
+async function loadIceServers() {
+  if (!METERED_DOMAIN || !METERED_TURN_API_KEY) return FALLBACK_ICE_SERVERS
+  try {
+    const domain = METERED_DOMAIN.replace(/^https?:\/\//i, '').replace(/\/$/, '')
+    const response = await fetch(
+      `https://${domain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_TURN_API_KEY)}`,
+      { method: 'GET', headers: { Accept: 'application/json' } },
+    )
+    if (!response.ok) throw new Error(`Metered returned HTTP ${response.status}`)
+    const iceServers = await response.json()
+    if (!Array.isArray(iceServers) || !iceServers.some((server) => String(server?.urls || '').startsWith('turn'))) {
+      throw new Error('Metered returned no usable TURN servers')
+    }
+    return iceServers
+  } catch (error) {
+    console.warn('[NAYA WebRTC] Could not load Metered TURN servers; using STUN fallback.', error)
+    return FALLBACK_ICE_SERVERS
+  }
+}
 
 const CONNECT_TIMEOUT_MS = 30000
 // a signalling row is rewritten on every batch of candidates; keeping the tail is
@@ -141,8 +170,15 @@ export function useWebRTC({ callId, role, peerId, localStream, enabled }) {
   useEffect(() => {
     if (!enabled || !callId || !localStream || typeof RTCPeerConnection === 'undefined') return undefined
 
-    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 2 })
-    pcRef.current = pc
+    let cancelled = false
+    let pc = null
+
+    ;(async () => {
+      const iceServers = await loadIceServers()
+      if (cancelled) return
+
+      pc = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 2 })
+      pcRef.current = pc
     // a fresh connection is a fresh negotiation: nothing from the previous one is
     // carried over, which is what keeps a restart from being rejected as stale
     genRef.current = newSession()
@@ -174,12 +210,21 @@ export function useWebRTC({ callId, role, peerId, localStream, enabled }) {
       else if (s === 'disconnected') setProgress((p) => (p === 'failed' ? p : 'connecting'))
     }
 
-    setPcVersion((n) => n + 1)
+      setPcVersion((n) => n + 1)
+    })().catch((error) => {
+      if (!cancelled) {
+        console.warn('[NAYA WebRTC] Could not initialize peer connection.', error)
+        setProgress('failed')
+      }
+    })
 
     return () => {
-      try { pc.onicecandidate = null; pc.ontrack = null; pc.onconnectionstatechange = null } catch { /* gone */ }
-      try { pc.close() } catch { /* gone */ }
-      if (pcRef.current === pc) pcRef.current = null
+      cancelled = true
+      if (pc) {
+        try { pc.onicecandidate = null; pc.ontrack = null; pc.onconnectionstatechange = null } catch { /* gone */ }
+        try { pc.close() } catch { /* gone */ }
+        if (pcRef.current === pc) pcRef.current = null
+      }
       if (writeTimerRef.current) { clearTimeout(writeTimerRef.current); writeTimerRef.current = null }
       setRemoteStream(null)
       setProgress('idle')

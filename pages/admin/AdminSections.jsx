@@ -489,7 +489,7 @@ export function HostsSection({ profile }) {
                       </Badge>
                     </p>
                     <p className="text-[11px] text-violet-300/50 mt-0.5">
-                      {a.country} · {a.age} · ID: <span dir="ltr">{a.idNumber}</span>
+                      {a.country} · {a.age}
                     </p>
                     <p className="text-[11px] text-violet-300/40 mt-0.5">
                       {t('submittedAt')}: {fmtDate(a.createdAt, lang)}
