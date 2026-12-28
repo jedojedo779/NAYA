@@ -577,7 +577,7 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
   const currencySymbol = settings?.currencySymbol || 'ج.م'
   const amountCoins = Math.max(0, Math.floor(Number(amount) || 0))
   const estimatedCash = Math.round(amountCoins * payoutRate * 100) / 100
-  const methodLabels = { instapay: lang === 'ar' ? 'إنستا باي' : 'InstaPay', vodafone: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', bank: lang === 'ar' ? 'حساب بنكي' : 'Bank account' }
+  const methodLabels = { instapay: lang === 'ar' ? 'إنستا باي' : 'InstaPay', vodafone: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', vodafone_cash: lang === 'ar' ? 'فودافون كاش' : 'Vodafone Cash', bank: lang === 'ar' ? 'حساب بنكي' : 'Bank account' }
   // the money request goes through one reviewed path (coins held once, refunded once
   // if rejected) — the same flow the coin store uses
   const keyRef = useRef(null)
@@ -660,7 +660,7 @@ function WithdrawalSection({ wallet, settings, withdrawals, me, profile, onDone,
               </Select>
             </Field>
             <Field label={method === 'instapay' ? (lang === 'ar' ? 'عنوان الدفع أو رقم إنستا باي' : 'InstaPay address or number') : method === 'vodafone' ? (lang === 'ar' ? 'رقم فودافون كاش' : 'Vodafone Cash number') : (lang === 'ar' ? 'رقم الحساب أو IBAN واسم البنك' : 'Account number or IBAN and bank name')}>
-              <Input value={account} onChange={(e) => setAccount(e.target.value)} dir="ltr" placeholder={method === 'instapay' ? 'name@instapay' : method === 'vodafone_cash' ? '01xxxxxxxxx' : 'IBAN / Account details'} />
+              <Input value={account} onChange={(e) => setAccount(e.target.value)} dir="ltr" placeholder={method === 'instapay' ? 'name@instapay' : method === 'vodafone' ? '01xxxxxxxxx' : 'IBAN / Account details'} />
             </Field>
           </div>
           <div className="flex items-center justify-between mt-3 flex-wrap gap-2">
