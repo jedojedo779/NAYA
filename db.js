@@ -265,7 +265,7 @@ async function nayaSqlCall(action, params, collection) {
     if(error)throw error
     return {count:Number(count||0)}
   }
-  if(params.order && typeof params.order==='string') { const raw=params.order.trim(); const asc=raw.startsWith('+')||(!raw.startsWith('-')&&raw.toLowerCase().includes('asc')); const field=raw.replace(/^[-+]/,'').replace(/asc|desc/i,'').trim()||'createdAt'; q=q.order(nayaSqlField(field,collection),{ascending:asc}) }
+  if(!['sum','sumShared','avg','avgShared','groupBy','groupByShared'].includes(action) && params.order && typeof params.order==='string') { const raw=params.order.trim(); const asc=raw.startsWith('+')||(!raw.startsWith('-')&&raw.toLowerCase().includes('asc')); const field=raw.replace(/^[-+]/,'').replace(/asc|desc/i,'').trim()||'createdAt'; q=q.order(nayaSqlField(field,collection),{ascending:asc}) }
   else if(['gifts','gift_categories','coin_packages','payment_methods'].includes(collection)) q=q.order('sort_order',{ascending:true})
   else if(collection==='chat_reads') q=q.order('last_read_at',{ascending:false})
   else if(table!=='profiles'&&table!=='host_profiles') q=q.order('created_at',{ascending:false})

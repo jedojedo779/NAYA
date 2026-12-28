@@ -793,6 +793,17 @@ export function PaymentsSection({ profile }) {
   const { data: rows, loading } = useLiveShared(C.payments, { limit: 300, order: '-createdAt' })
   const [busy, setBusy] = useState('')
   const [toast, setToast] = useState('')
+  const [receiptBusy, setReceiptBusy] = useState('')
+
+  const showReceipt = async (p) => {
+    if (!p.receiptPath) { setToast('لا توجد صورة إيصال مرفقة بهذا الطلب'); return }
+    setReceiptBusy(p.id)
+    try {
+      const { data, error } = await supabase.storage.from('naya-topup-receipts').createSignedUrl(p.receiptPath, 300)
+      if (error) throw error
+      window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+    } catch (e) { setToast(e?.message || t('error')) } finally { setReceiptBusy('') }
+  }
 
   const confirm = async (p) => {
     setBusy(p.id)
@@ -843,6 +854,8 @@ export function PaymentsSection({ profile }) {
                   {p.coins} {t('coins')} · ${Number(p.price).toFixed(2)} · {p.method}
                   {p.reference ? ` · ${t('paymentReference')}: ${p.reference}` : ''}
                 </p>
+                <p className="mt-1 text-[11px] text-violet-200/70">اسم المحوّل: {p.senderName || 'غير مسجل'}</p>
+                {p.receiptPath ? <button onClick={() => showReceipt(p)} disabled={receiptBusy===p.id} className="mt-2 rounded-lg bg-violet-500/15 px-3 py-1.5 text-[11px] font-semibold text-violet-200 disabled:opacity-50">{receiptBusy===p.id?'جارٍ فتح الإيصال…':'عرض صورة إثبات التحويل'}</button> : <p className="mt-1 text-[10px] text-rose-300/70">لا يوجد إيصال مرفق</p>}
               </div>
               <span className="text-[10px] text-violet-300/40">{fmtDate(p.createdAt, lang)}</span>
               <Badge tone={tone(p.status)}>{label(p.status)}</Badge>
@@ -1012,33 +1025,35 @@ export function GiftsSection({ profile }) {
     if (!form.nameAr && !form.nameEn) return
     setBusy(true)
     try {
+      const giftId = `gift-${Date.now().toString(36)}`
       await db.insertShared(C.gifts, {
+        id: giftId,
         icon: form.icon, image: form.image || '', nameAr: form.nameAr, nameEn: form.nameEn,
-        price: Number(form.price) || 0, hidden: false,
+        price: Math.max(0, Math.round(Number(form.price) || 0)), hidden: false,
         order: (rows || []).length + 1,
-      }, undefined, { visibleTo: 'public', groupId: GROUP })
+      }, giftId, { visibleTo: 'public', groupId: GROUP })
       await logAudit('gift.create', form, profile)
       setForm({ icon: '🎁', image: '', nameAr: '', nameEn: '', price: 10 })
       setToast(t('saved'))
-    } catch { setToast(t('error')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر حفظ الهدية'}`) } finally { setBusy(false) }
   }
 
   const toggle = async (g) => {
-    try { await db.updateShared(C.gifts, g.id, { hidden: !g.hidden }) } catch { setToast(t('error')) }
+    try { await db.updateShared(C.gifts, g.id, { hidden: !g.hidden }); setToast(t('saved')) } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تغيير حالة الهدية'}`) }
   }
 
   const updatePrice = async (g, price) => {
     try {
       await db.updateShared(C.gifts, g.id, { price: Number(price) })
       setToast(t('saved'))
-    } catch { setToast(t('error')) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تحديث السعر'}`) }
   }
 
   const updateImage = async (g, image) => {
     try {
       await db.updateShared(C.gifts, g.id, { image: image.trim() })
       setToast(t('saved'))
-    } catch { setToast(t('error')) }
+    } catch (e) { setToast(`${t('error')}: ${e?.message || e?.details || 'تعذر تحديث الصورة'}`) }
   }
 
   return (

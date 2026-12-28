@@ -62,7 +62,7 @@ function showAuthDialog() {
     const makeInput = (placeholder,type='text') => { const el=document.createElement('input'); el.type=type; el.placeholder=placeholder; el.autocomplete=type==='password'?'current-password':type==='email'?'email':'name'; Object.assign(el.style,{boxSizing:'border-box',width:'100%',padding:'12px 13px',border:'1px solid #d1d5db',borderRadius:'10px',fontSize:'15px'}); return el }
     const name = makeInput(words.name); name.autocomplete='name'
     const email = makeInput(words.email,'email'); email.required=true
-    const password = makeInput(words.password,'password'); password.required=true; password.minLength=6
+    const password = makeInput(words.password,'password'); password.required=true; password.minLength=8; password.maxLength=128
     const status=document.createElement('div'); Object.assign(status.style,{fontSize:'13px',minHeight:'18px',color:'#b42318'})
     const submit=document.createElement('button'); submit.type='submit'; Object.assign(submit.style,{padding:'12px',border:0,borderRadius:'10px',background:'#171717',color:'#fff',fontWeight:'700',fontSize:'15px',cursor:'pointer'})
     const switcher=document.createElement('button'); switcher.type='button'; Object.assign(switcher.style,{border:0,background:'transparent',color:'#2563eb',padding:'6px',cursor:'pointer'})

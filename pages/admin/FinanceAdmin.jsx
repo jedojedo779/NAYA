@@ -182,7 +182,7 @@ export function PackagesSection({ profile }) {
       setDraft({ coins: 100, price: 25, bonus: 0, labelAr: '', labelEn: '' })
       setAdding(false)
       setToast(t('finSaved'))
-    } catch { setToast(t('finError')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر إضافة الباقة'}`) } finally { setBusy(false) }
   }
 
   const patch = async (pkg, fields) => {
@@ -193,7 +193,7 @@ export function PackagesSection({ profile }) {
       await logAudit('package.update', { id: pkg.id, ...fields }, profile)
       setToast(t('finSaved'))
       return true
-    } catch { setToast(t('finError')); return false } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر حفظ الباقة أو العرض'}`); return false } finally { setBusy(false) }
   }
 
   if (!settings) return <Loading label={t('loading')} />
@@ -281,7 +281,7 @@ export function PackagesSection({ profile }) {
                     </div>
                     <Badge tone={p.hidden ? 'slate' : 'green'}>{p.hidden ? t('finInactive') : t('finActive')}</Badge>
                   </div>
-                  <p className="text-sm font-semibold text-amber-200 mt-2">{money(p.price, settings)}</p>
+                  <p className="text-sm font-semibold text-amber-200 mt-2">{p.offerEnabled && p.offerPrice != null ? <><span className="line-through text-slate-500 me-2">{money(p.price, settings)}</span>{money(p.offerPrice, settings)} <span className="text-[10px] text-emerald-300">عرض</span></> : money(p.price, settings)}</p>
                   <p className="text-[10px] text-violet-300/40 mt-0.5">{t('finTotalCoins')}: {total.toLocaleString('en-US')}</p>
                   <div className="flex items-center gap-1.5 mt-2.5 flex-wrap">
                     <button onClick={() => setEdit(p)} className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1.5 text-[11px] text-violet-200/80 hover:bg-white/10">
@@ -319,6 +319,21 @@ export function PackagesSection({ profile }) {
             <Field label={`${t('finPackagePrice')} (${symbol || settings.currency})`}>
               <Input type="number" value={edit.price ?? 0} onChange={(e) => setEdit((p) => ({ ...p, price: e.target.value }))} />
             </Field>
+            <div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 space-y-2.5">
+              <label className="flex items-center gap-2 text-sm font-semibold text-amber-100"><input type="checkbox" checked={!!edit.offerEnabled} onChange={(e) => setEdit((p) => ({ ...p, offerEnabled: e.target.checked }))} />تفعيل عرض خاص لهذه الباقة</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label="سعر العرض"><Input type="number" min="0" step="0.01" value={edit.offerPrice ?? ''} onChange={(e) => setEdit((p) => ({ ...p, offerPrice: e.target.value }))} /></Field>
+                <Field label="كوينز إضافية أثناء العرض"><Input type="number" min="0" value={edit.offerBonus ?? 0} onChange={(e) => setEdit((p) => ({ ...p, offerBonus: e.target.value }))} /></Field>
+              </div>
+              <Field label="عنوان العرض"><Input value={edit.offerTitleAr || ''} onChange={(e) => setEdit((p) => ({ ...p, offerTitleAr: e.target.value }))} placeholder="عرض لفترة محدودة" /></Field>
+              <Field label="وصف العرض"><Input value={edit.offerTextAr || ''} onChange={(e) => setEdit((p) => ({ ...p, offerTextAr: e.target.value }))} placeholder="اشحن الآن واحصل على كوينز إضافية" /></Field>
+              <label className="flex items-center gap-2 text-xs text-violet-100"><input type="checkbox" checked={!!edit.offerPopup} onChange={(e) => setEdit((p) => ({ ...p, offerPopup: e.target.checked }))} />إظهار العرض تلقائيًا عند دخول العميل</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field label="بداية العرض"><Input type="datetime-local" value={edit.offerStartsAt ? new Date(edit.offerStartsAt).toISOString().slice(0,16) : ''} onChange={(e) => setEdit((p) => ({ ...p, offerStartsAt: e.target.value ? new Date(e.target.value).toISOString() : null }))} /></Field>
+                <Field label="نهاية العرض"><Input type="datetime-local" value={edit.offerEndsAt ? new Date(edit.offerEndsAt).toISOString().slice(0,16) : ''} onChange={(e) => setEdit((p) => ({ ...p, offerEndsAt: e.target.value ? new Date(e.target.value).toISOString() : null }))} /></Field>
+              </div>
+              <p className="text-[10px] leading-5 text-amber-100/60">اترك التاريخين فارغين إذا أردت استمرار العرض حتى توقفه يدويًا. لا تضع سعر عرض أعلى من السعر الأساسي.</p>
+            </div>
             <div className="grid grid-cols-2 gap-2.5">
               <Field label={`${t('finPackageLabel')} (AR)`}>
                 <Input value={edit.labelAr || ''} onChange={(e) => setEdit((p) => ({ ...p, labelAr: e.target.value }))} />
@@ -336,6 +351,14 @@ export function PackagesSection({ profile }) {
                     coins: Number(edit.coins) || 0,
                     bonus: Number(edit.bonus) || 0,
                     price: Number(edit.price) || 0,
+                    offerEnabled: !!edit.offerEnabled,
+                    offerPrice: edit.offerPrice === '' || edit.offerPrice == null ? null : Number(edit.offerPrice),
+                    offerBonus: Math.max(0, Number(edit.offerBonus) || 0),
+                    offerTitleAr: edit.offerTitleAr || '',
+                    offerTextAr: edit.offerTextAr || '',
+                    offerPopup: !!edit.offerPopup,
+                    offerStartsAt: edit.offerStartsAt || null,
+                    offerEndsAt: edit.offerEndsAt || null,
                     labelAr: edit.labelAr || '',
                     labelEn: edit.labelEn || '',
                   })
@@ -350,6 +373,122 @@ export function PackagesSection({ profile }) {
         </Modal>
       ) : null}
 
+      <Toast message={toast} />
+    </div>
+  )
+}
+
+
+/* ── Dedicated offer management ───────────────────────────── */
+export function OffersSection({ profile }) {
+  const { data: packages, loading } = useLiveShared(C.packages, { limit: 100 })
+  const [showForm, setShowForm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [toast, setToast] = useState('')
+  const [draft, setDraft] = useState({
+    packageId: '', offerPrice: '', offerBonus: 0, offerTitleAr: '',
+    offerTextAr: '', offerPopup: true, offerStartsAt: '', offerEndsAt: '',
+  })
+  const rows = (packages || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0))
+  const activeOffers = rows.filter((p) => p.offerEnabled)
+
+  const saveOffer = async () => {
+    const pkg = rows.find((p) => p.id === draft.packageId)
+    const price = Number(draft.offerPrice)
+    if (!pkg || draft.offerPrice === '' || !Number.isFinite(price) || price < 0 || price >= Number(pkg.price || 0)) {
+      setToast('اختر باقة وأدخل سعر عرض أقل من السعر الأساسي.')
+      return
+    }
+    setBusy(true); setToast('')
+    try {
+      const fields = {
+        offerEnabled: true,
+        offerPrice: price,
+        offerBonus: Math.max(0, Number(draft.offerBonus) || 0),
+        offerTitleAr: draft.offerTitleAr || 'عرض لفترة محدودة',
+        offerTextAr: draft.offerTextAr || '',
+        offerPopup: !!draft.offerPopup,
+        offerStartsAt: draft.offerStartsAt ? new Date(draft.offerStartsAt).toISOString() : null,
+        offerEndsAt: draft.offerEndsAt ? new Date(draft.offerEndsAt).toISOString() : null,
+      }
+      await db.updateShared(C.packages, pkg.id, fields)
+      await logAudit('package.offer.create', { id: pkg.id, ...fields }, profile)
+      setDraft({ packageId: '', offerPrice: '', offerBonus: 0, offerTitleAr: '', offerTextAr: '', offerPopup: true, offerStartsAt: '', offerEndsAt: '' })
+      setShowForm(false)
+      setToast('تم حفظ العرض بنجاح.')
+    } catch (e) {
+      setToast(`تعذر حفظ العرض: ${e?.message || e?.details || 'تحقق من صلاحيات الإدارة والاتصال'}`)
+    } finally { setBusy(false) }
+  }
+
+  const toggleOffer = async (pkg) => {
+    setBusy(true); setToast('')
+    try {
+      await db.updateShared(C.packages, pkg.id, { offerEnabled: !pkg.offerEnabled })
+      await logAudit('package.offer.toggle', { id: pkg.id, enabled: !pkg.offerEnabled }, profile)
+      setToast(pkg.offerEnabled ? 'تم إيقاف العرض.' : 'تم تفعيل العرض.')
+    } catch (e) { setToast(`تعذر تحديث العرض: ${e?.message || e?.details || 'خطأ غير معروف'}`) }
+    finally { setBusy(false) }
+  }
+
+  const eligible = rows.filter((p) => !p.offerEnabled)
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div>
+          <h2 className="font-display text-xl font-bold text-white">إدارة العروض</h2>
+          <p className="text-[11px] text-violet-300/50 mt-1">أنشئ عرضًا على باقة كوينز موجودة، وحدد سعره وظهوره للعملاء.</p>
+        </div>
+        <button onClick={() => setShowForm((v) => !v)} className="inline-flex items-center gap-1 rounded-lg bg-violet-500/20 text-violet-200 px-3 py-2 text-xs font-semibold">
+          <Plus size={13} /> إضافة عرض
+        </button>
+      </div>
+
+      {showForm ? (
+        <div className={card + ' space-y-3'}>
+          <h3 className="text-sm font-semibold text-white">عرض جديد</h3>
+          <Field label="باقة الكوينز">
+            <Select value={draft.packageId} onChange={(e) => setDraft((d) => ({ ...d, packageId: e.target.value }))}>
+              <option value="">اختر الباقة</option>
+              {eligible.map((p) => <option key={p.id} value={p.id}>{Number(p.coins || 0).toLocaleString('en-US')} كوينز — {money(p.price, { currencySymbol: 'ج.م' })}</option>)}
+            </Select>
+          </Field>
+          <div className="grid sm:grid-cols-2 gap-2.5">
+            <Field label="سعر العرض"><Input type="number" min="0" step="0.01" value={draft.offerPrice} onChange={(e) => setDraft((d) => ({ ...d, offerPrice: e.target.value }))} /></Field>
+            <Field label="كوينز إضافية"><Input type="number" min="0" value={draft.offerBonus} onChange={(e) => setDraft((d) => ({ ...d, offerBonus: e.target.value }))} /></Field>
+            <Field label="عنوان العرض"><Input value={draft.offerTitleAr} onChange={(e) => setDraft((d) => ({ ...d, offerTitleAr: e.target.value }))} placeholder="عرض لفترة محدودة" /></Field>
+            <Field label="وصف العرض"><Input value={draft.offerTextAr} onChange={(e) => setDraft((d) => ({ ...d, offerTextAr: e.target.value }))} placeholder="اشحن الآن واستفد من العرض" /></Field>
+            <Field label="بداية العرض"><Input type="datetime-local" value={draft.offerStartsAt} onChange={(e) => setDraft((d) => ({ ...d, offerStartsAt: e.target.value }))} /></Field>
+            <Field label="نهاية العرض"><Input type="datetime-local" value={draft.offerEndsAt} onChange={(e) => setDraft((d) => ({ ...d, offerEndsAt: e.target.value }))} /></Field>
+          </div>
+          <label className="flex items-center gap-2 text-xs text-violet-100"><input type="checkbox" checked={draft.offerPopup} onChange={(e) => setDraft((d) => ({ ...d, offerPopup: e.target.checked }))} /> إظهار العرض تلقائيًا عند دخول العميل</label>
+          <div className="flex gap-2">
+            <SaveBtn busy={busy} onClick={saveOffer} label="حفظ العرض" />
+            <Btn variant="soft" onClick={() => setShowForm(false)}>إلغاء</Btn>
+          </div>
+          {eligible.length === 0 ? <p className="text-[11px] text-amber-200">كل الباقات عليها عروض بالفعل. أوقف عرضًا قائمًا أو أضف باقة جديدة أولًا.</p> : null}
+        </div>
+      ) : null}
+
+      {loading ? <Loading /> : activeOffers.length === 0 ? (
+        <Empty icon={Tag} title="لا توجد عروض مضافة حاليًا" />
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {activeOffers.map((p) => (
+            <div key={p.id} className={card + ' space-y-2'}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-bold text-white">{p.offerTitleAr || 'عرض خاص'}</p>
+                <Badge tone="green">مفعّل</Badge>
+              </div>
+              <p className="text-xs text-violet-200">{Number(p.coins || 0).toLocaleString('en-US')} كوينز</p>
+              <p className="text-sm font-semibold text-amber-200">{money(p.offerPrice, { currencySymbol: 'ج.م' })} <span className="text-xs line-through text-slate-500">{money(p.price, { currencySymbol: 'ج.م' })}</span></p>
+              {p.offerTextAr ? <p className="text-[11px] text-slate-400">{p.offerTextAr}</p> : null}
+              <p className="text-[10px] text-violet-300/50">{p.offerPopup ? 'يظهر تلقائيًا للعميل' : 'لا يظهر تلقائيًا'}</p>
+              <button disabled={busy} onClick={() => toggleOffer(p)} className="rounded-lg bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-200 disabled:opacity-50">إيقاف العرض</button>
+            </div>
+          ))}
+        </div>
+      )}
       <Toast message={toast} />
     </div>
   )
@@ -405,7 +544,7 @@ export function PaymentMethodsSection({ profile }) {
       await logAudit('payment_method.update', { id: row.id, ...fields }, profile)
       setToast(t('finSaved'))
       return true
-    } catch { setToast(t('finError')); return false } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر حفظ الهدية'}`); return false } finally { setBusy(false) }
   }
 
   return (
@@ -548,7 +687,7 @@ export function GiftsSection({ profile }) {
         nameAr: draft.nameAr,
         nameEn: draft.nameEn,
         price: Number(draft.price) || 0,
-        category: draft.category || '',
+        category: draft.category || null,
         hidden: false,
         order: (gifts.length ? Math.max(...gifts.map((g) => Number(g.order || 0))) : 0) + 1,
       }, id, { visibleTo: 'public', groupId: GROUP })
@@ -556,7 +695,7 @@ export function GiftsSection({ profile }) {
       setDraft({ icon: '🎁', image: '', nameAr: '', nameEn: '', price: 10, category: '' })
       setAdding(false)
       setToast(t('finSaved'))
-    } catch { setToast(t('finError')) } finally { setBusy(false) }
+    } catch (e) { setToast(`${t('finError')}: ${e?.message || e?.details || 'تعذر إضافة الهدية'}`) } finally { setBusy(false) }
   }
 
   const saveGift = async (gift, fields) => {
@@ -734,7 +873,7 @@ export function GiftsSection({ profile }) {
                     nameAr: edit.nameAr || '',
                     nameEn: edit.nameEn || '',
                     price: Number(edit.price) || 0,
-                    category: edit.category || '',
+                    category: edit.category || null,
                   })
                   if (ok) setEdit(null)
                 }}

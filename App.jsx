@@ -263,12 +263,11 @@ function Root() {
   }, [user?.id])
 
   const isOwner = auth.isAppOwner()
-  const ownerSkip = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('naya-open-app') === '1'
   useEffect(() => {
-    if (isOwner && !ownerSkip && location.pathname !== '/admin') {
+    if (isOwner && location.pathname !== '/admin') {
       navigate('/admin', { replace: true })
     }
-  }, [isOwner, ownerSkip, location.pathname, navigate])
+  }, [isOwner, location.pathname, navigate])
 
   if (!user) return <Landing />
   if (state === 'loading') {

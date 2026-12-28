@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Crown, Phone, Wallet as WalletIcon, CreditCard, ArrowUpRight,
   Gift, Flag, Settings as SettingsIcon, ScrollText, LogOut, ExternalLink, TrendingUp, Coins,
-  Bell, LifeBuoy, Landmark, ShieldCheck, Database, UserCog, Package,
+  Bell, LifeBuoy, Landmark, ShieldCheck, Database, UserCog, Package, Image,
 } from 'lucide-react'
 import { useLang } from '../../hooks/i18n'
 import { db } from '../../lib/db'
@@ -16,12 +16,13 @@ import {
   UsersSection, HostsSection, CallsSection, WalletSection, PaymentsSection,
   WithdrawalsSection, ReportsSection, NotifySection, SupportSection,
 } from './AdminSections'
-import { PackagesSection, PaymentMethodsSection, GiftsSection } from './FinanceAdmin'
+import { PackagesSection, OffersSection, PaymentMethodsSection, GiftsSection } from './FinanceAdmin'
 import { AnalyticsSection } from './ReportsAdmin'
 import TeamAdmin from './TeamAdmin'
 import SettingsCenter from './SettingsCenter'
 import SecurityAdmin from './SecurityAdmin'
 import MigrationCenter from './MigrationCenter'
+import HeroImagesAdmin from './HeroImagesAdmin'
 
 // The owner's dashboard in the order the work actually happens, with the powers
 // each entry needs. A section the caller cannot use is never rendered — the same
@@ -42,6 +43,7 @@ const SECTIONS = [
   { key: 'notify', icon: Bell, ar: 'الإشعارات', en: 'Notifications', need: ['settings.notifications'] },
   { key: 'support', icon: LifeBuoy, ar: 'الدعم', en: 'Support', need: ['content.support', 'users.support'] },
   { key: 'settings', icon: SettingsIcon, ar: 'الإعدادات العامة', en: 'Settings', need: ['settings.view'] },
+  { key: 'hero', icon: Image, ar: 'صور الترحيب', en: 'Welcome gallery', ownerOnly: true },
   { key: 'security', icon: ShieldCheck, ar: 'الأمان وسجل الإدارة', en: 'Security and log', ownerOnly: true },
   { key: 'migration', icon: Database, ar: 'النسخ الاحتياطي والانتقال', en: 'Backup and migration', ownerOnly: true },
 ]
@@ -67,11 +69,6 @@ export default function Admin({ profile }) {
   const visible = SECTIONS.filter(allowed)
   const [tab, setTab] = useState('dashboard')
   const active = visible.some((s) => s.key === tab) ? tab : (visible[0]?.key || 'dashboard')
-
-  const openApp = () => {
-    sessionStorage.setItem('naya-open-app', '1')
-    navigate('/')
-  }
 
   const NavBtn = ({ s, compact = false }) => {
     const on = active === s.key
@@ -109,9 +106,6 @@ export default function Admin({ profile }) {
         </nav>
         <div className="pt-3 space-y-1.5 border-t border-white/10">
           {access?.owner ? <Badge tone="gold">{L('المالك', 'Owner')}</Badge> : access ? <Badge tone="slate">{L('مساعد', 'Assistant')}</Badge> : null}
-          <button onClick={openApp} className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] text-slate-400 hover:bg-white/5 hover:text-white min-h-[42px]">
-            <ExternalLink size={15} /> {t('viewApp')}
-          </button>
           <button onClick={() => { sessionStorage.removeItem('naya-open-app'); auth.signOut() }} className="w-full flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] text-slate-400 hover:bg-rose-500/10 hover:text-rose-300 min-h-[42px]">
             <LogOut size={15} /> {t('signOut')}
           </button>
@@ -133,9 +127,6 @@ export default function Admin({ profile }) {
             <div className="flex items-center gap-2 shrink-0">
               <button onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} className="rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 min-h-[38px]">
                 {lang === 'ar' ? 'EN' : 'ع'}
-              </button>
-              <button onClick={openApp} className="rounded-xl bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 min-h-[38px] flex items-center gap-1.5">
-                <ExternalLink size={13} /> <span className="hidden sm:inline">{t('viewApp')}</span>
               </button>
               <Badge tone={access?.owner ? 'gold' : 'slate'}>
                 {access?.owner ? (profile?.displayName || t('youAreOwner')) : L('مساعد', 'Assistant')}
@@ -170,6 +161,7 @@ export default function Admin({ profile }) {
                 {active === 'notify' ? <NotifySection profile={profile} /> : null}
                 {active === 'support' ? <SupportSection profile={profile} /> : null}
                 {active === 'settings' ? <SettingsCenter access={access} /> : null}
+                {active === 'hero' ? <HeroImagesAdmin /> : null}
                 {active === 'security' ? <SecurityAdmin access={access} profile={profile} onNavigate={setTab} /> : null}
                 {active === 'migration' ? <MigrationCenter access={access} /> : null}
               </>
@@ -189,7 +181,10 @@ function FinanceCenter({ profile, access, L }) {
   const canPackages = access?.owner || (access?.perms || []).includes('wallet.packages')
   const tabs = [
     { k: 'wallets', ar: 'المحافظ والأرصدة', en: 'Wallets and balances' },
-    ...(canPackages ? [{ k: 'packages', ar: 'الباقات والأسعار', en: 'Packages and prices' }] : []),
+    ...(canPackages ? [
+      { k: 'packages', ar: 'الباقات والأسعار', en: 'Packages and prices' },
+      { k: 'offers', ar: 'العروض', en: 'Offers' },
+    ] : []),
   ]
   return (
     <div className="space-y-4">
@@ -204,7 +199,7 @@ function FinanceCenter({ profile, access, L }) {
           </button>
         ))}
       </div>
-      {view === 'packages' && canPackages ? <PackagesSection profile={profile} /> : <WalletSection />}
+      {view === 'packages' && canPackages ? <PackagesSection profile={profile} /> : view === 'offers' && canPackages ? <OffersSection profile={profile} /> : <WalletSection />}
     </div>
   )
 }
