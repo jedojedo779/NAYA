@@ -137,7 +137,6 @@ export const DEFAULT_PAYMENT_METHODS = [
   { id: 'pm-vodafone', nameAr: 'فودافون كاش', nameEn: 'Vodafone Cash', account: '', holder: '', logo: '', detailAr: 'أرسل المبلغ إلى رقم المحفظة ثم أدخل رقم العملية.', detailEn: 'Send the amount to the wallet number, then enter the transaction id.', order: 1, hidden: false },
   { id: 'pm-instapay', nameAr: 'إنستاباي', nameEn: 'InstaPay', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ على حساب إنستاباي ثم أدخل رقم العملية.', detailEn: 'Transfer to the InstaPay account, then enter the transaction id.', order: 2, hidden: false },
   { id: 'pm-bank', nameAr: 'تحويل بنكي', nameEn: 'Bank transfer', account: '', holder: '', logo: '', detailAr: 'حوّل المبلغ ثم أدخل رقم عملية التحويل.', detailEn: 'Transfer the amount, then enter the transfer reference.', order: 3, hidden: false },
-  { id: 'pm-wallet', nameAr: 'محفظة إلكترونية', nameEn: 'E-wallet', account: '', holder: '', logo: '', detailAr: 'أرسل المبلغ إلى رقم المحفظة ثم أدخل رقم العملية.', detailEn: 'Send the amount to the wallet number, then enter the transaction id.', order: 4, hidden: false },
 ]
 
 // Names the owner picks from when adding a rail — picking one fills both languages,
