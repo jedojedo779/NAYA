@@ -23,7 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Refresh lockfile for dependency updates
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
         run: |
           npm install --package-lock-only --no-audit --no-fund
           if ! git diff --quiet -- package-lock.json; then
@@ -31,7 +31,9 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore(deps): refresh package lock [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            TARGET_REF="${GITHUB_REF_NAME}"
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then TARGET_REF="$GITHUB_HEAD_REF"; fi
+            git push origin "HEAD:${TARGET_REF}"
           fi
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
